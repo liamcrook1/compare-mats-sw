@@ -5,6 +5,7 @@ import "./globals.css";
 import { logOut } from "./actions";
 import { Mark } from "@/components/Logo";
 import { Menu } from "@/components/Menu";
+import { Visits } from "@/components/Visits";
 import { site } from "@/lib/config";
 import { hasAccounts, hasAi, siteUrl } from "@/lib/env";
 import { getUser } from "@/lib/supabase/server";
@@ -52,6 +53,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <nav aria-label="Site"><Link href="/prices">Prices</Link><Link href="/jobs">Common jobs</Link><Link href="/list">Job list</Link><Link href="/#near-you">Suppliers near you</Link><Link href="/how-it-works">How it works</Link><Link href="/pricing">Plans</Link></nav>
           <nav aria-label="Help and policies"><Link href="/suppliers">For suppliers</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
         </div><div className="wrap"><p className="fine">{site.name} is independent. Store names belong to their owners, and being listed here does not mean a store endorses us.</p></div></footer>
+        {process.env.VERCEL_ENV === "production" && <Visits />}
       </body>
     </html>
   );
