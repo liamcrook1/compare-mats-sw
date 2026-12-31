@@ -29,8 +29,8 @@ describe("typical prices", () => {
     expect(cost(m("insulation"), { need: 5, area: 2 }, 2)).toBeNull();
     expect(cost(m("concrete"), { need: 5, area: 2 }, 0)).toBeNull();
   });
-  it("finds the right guide for a search, or none", () => expect(["Red facing bricks", "engineering bricks", "140mm dense block", "building sand", "sharp sand", "MOT type 1", "Insulation board 50mm", "Cement 25kg", "C24 timber 47x100", "plasterboard screws", "brick slips", "door handle", "reclaimed bricks", "block paving"].map((q) => guideFor(q)?.id ?? null)).toEqual(["facing", "engineering", "dense140", "building", "sharp", "mot", "pir50", "cement", "timber", null, null, null, null, null]));
-  it("has a link, a date and a sensible range for every guide", () => guides.forEach((g) => { expect(g.source.url).toMatch(/^https:/); expect(g.source.checked).toMatch(/2026/); expect(g.high).toBeGreaterThan(g.low); }));
+  it("finds the right guide for a search, or none", () => expect(["Red facing bricks", "engineering bricks", "140mm dense block", "building sand", "sharp sand", "MOT type 1", "Insulation board 50mm", "Cement 25kg", "C24 timber 47x100", "plasterboard screws", "brick slips", "door handle", "reclaimed bricks", "block paving"].map((q) => guideFor(q)?.id ?? null)).toEqual(["facing", "engineering", "dense140", "building", "sharp", "mot", "pir50", "cement", "timber", null, null, null, null, "blockpaving"]));
+  it("has a link, a date and a sensible range for every guide", () => guides.forEach((g) => { expect(g.sources.length).toBeGreaterThan(0); for (const s of g.sources) { expect(s.url).toMatch(/^https:/); expect(s.checked).toMatch(/2026/); } expect(g.high).toBeGreaterThan(g.low); }));
 });
 describe("concrete", () => {
   it("orders by the half for a drum and by use on site", () => expect([orderFor("lorry", 3.1), orderFor("lorry", 3), orderFor("site", 3.11)]).toEqual([3.5, 3, 3.2]));

@@ -28,26 +28,26 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <Menu>
             {user ? <>
               <Link href="/app">My comparisons</Link>
-              <Link href="/prices">Find a material</Link>
+              <Link href="/prices">Prices</Link>
               <Link href="/list">Job list</Link>
               <Link href="/app/ask">Ask merchants</Link>
               <Link href="/app/prices">My trade prices</Link>
               <Link href="/account">Account</Link>
               <form action={logOut}><button className="linkbtn">Log out</button></form>
             </> : <>
-              <Link href="/prices">Find a material</Link>
+              <Link href="/prices">Prices</Link>
               <Link href="/#calculator">Quantities</Link>
+              <Link href="/jobs">Common jobs</Link>
               <Link href="/list">Job list</Link>
               <Link href="/how-it-works">How it works</Link>
-              <Link href="/pricing">Pricing</Link>
-              {hasAccounts() && <><Link href="/login">Log in</Link><Link className="btn small-btn" href="/signup">Join free</Link></>}
+              {hasAccounts() && <><Link href="/pricing">Plans</Link><Link href="/login">Log in</Link><Link className="btn small-btn" href="/signup">Join free</Link></>}
             </>}
           </Menu>
         </div></header>
         <main id="main">{children}</main>
         <footer className="foot"><div className="wrap footgrid">
           <div><Link className="brand" href="/"><Mark size={26} light />{site.name}</Link><p>Find and compare building materials, for DIYers and the trade.</p></div>
-          <nav aria-label="Site"><Link href="/prices">Find a material</Link><Link href="/list">Job list</Link><Link href="/#near-you">Suppliers near you</Link><Link href="/how-it-works">How it works</Link><Link href="/pricing">Pricing</Link></nav>
+          <nav aria-label="Site"><Link href="/prices">Prices</Link><Link href="/jobs">Common jobs</Link><Link href="/list">Job list</Link><Link href="/#near-you">Suppliers near you</Link><Link href="/how-it-works">How it works</Link><Link href="/pricing">Plans</Link></nav>
           <nav aria-label="Help and policies"><Link href="/suppliers">For suppliers</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
         </div><div className="wrap"><p className="fine">{site.name} is independent. Store names belong to their owners, and being listed here does not mean a store endorses us.</p></div></footer>
       </body>

@@ -5,14 +5,15 @@ import { AddToList } from "@/components/AddToList";
 import { GuideNote } from "@/components/GuideNote";
 import { NearMe } from "@/components/NearMe";
 import { Picture } from "@/components/Pictures";
+import { PriceGuide } from "@/components/PriceGuide";
 import { discountFor, lessDiscount } from "@/lib/discount";
 import { hasAccounts } from "@/lib/env";
 import { day, gbp, gbpUnit, per } from "@/lib/format";
-import { guideFor, guides } from "@/lib/guide";
+import { guideFor } from "@/lib/guide";
 import { find, myDiscounts, myLists, websiteMerchants, type Found } from "@/lib/prices";
 import { popular, storeLinks } from "@/lib/stores";
 import { getUser } from "@/lib/supabase/server";
-export const metadata: Metadata = { title: "Find a material" };
+export const metadata: Metadata = { title: "Building material prices", description: "Typical UK prices for bricks, blocks, timber, plasterboard, roofing, drainage and more, each with its source. Then check stores and suppliers near you." };
 
 type Offer = Found & { merchant: string; mine: number | null };
 type Params = { q?: string | string[]; vat?: string; stock?: string };
@@ -42,14 +43,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   const ask = `/app/ask?${new URLSearchParams({ q })}`;
 
   return <div className="wrap page">
-    <h1>Find a material</h1>
+    <h1>{q ? "Find a material" : "Building material prices"}</h1>
     <form className="search" role="search"><label className="sr" htmlFor="q">What do you need?</label><input id="q" name="q" type="search" maxLength={100} defaultValue={q} placeholder="Red facing bricks" required />{params.vat && <input type="hidden" name="vat" value={inc ? "inc" : "ex"} />}<button className="btn">Search</button></form>
     {!q && <><p className="lead">Type a product and size, or start with one of these.</p><div className="tiles five">{popular.map((s) => <Link key={s.q} href={`/prices?${new URLSearchParams({ q: s.q })}`}><Picture kind={s.kind} /><span>{s.q}</span></Link>)}</div>
-      <section style={{ marginTop: "3rem" }}><h2>Typical UK prices</h2><p className="lead">From published guides and price lists, so you know what fair looks like.</p>
-        <table className="typical"><thead><tr><th scope="col">Material</th><th scope="col">Typical price</th><th scope="col">Source</th></tr></thead><tbody>{guides.map((g) => <tr key={g.id}><th scope="row"><Link href={`/prices?${new URLSearchParams({ q: g.name.replace(/,/g, "") })}`}>{g.name}</Link></th><td>{gbp(g.low)} to {gbp(g.high)} <span className="soft">per {g.unit}</span>{g.vat === "unstated" && <span className="soft small">VAT basis not stated</span>}</td><td><a href={g.source.url} target="_blank" rel="nofollow noopener">{g.source.name}</a> <span className="soft small">{g.source.checked}</span></td></tr>)}</tbody></table>
-        <p className="soft small" style={{ marginTop: "1rem" }}>Prices include VAT unless shown. They exclude delivery, are not quotes and vary by area, brand and quantity.</p></section></>}
-    {typical && <section className="card fair"><Picture kind={typical.kind} /><div><h2>Typically {gbp(typical.low)} to {gbp(typical.high)} <span className="soft">per {typical.unit}</span></h2><GuideNote g={typical} /></div></section>}
-    {q && <AddToList item={{ name: q, qty: null, unit: "" }} />}
+      <section style={{ marginTop: "3rem" }}><h2>Typical UK prices</h2><p className="lead">From published guides and price lists, so you know what fair looks like. Pick one for common amounts, sources and stores.</p><PriceGuide />
+        <p className="soft small" style={{ marginTop: "1rem" }}>Before delivery. Not quotes. Prices vary by area, brand and quantity.</p></section></>}
+    {typical && <section className="card fair"><Picture kind={typical.kind} /><div><h2>Typically {gbp(typical.low)} to {gbp(typical.high)} <span className="soft">{typical.unit === "each" ? "each" : `per ${typical.unit}`}</span></h2><p style={{ marginBottom: ".5rem" }}><Link href={`/prices/${typical.id}`}>{typical.name}</Link></p><GuideNote g={typical} /></div></section>}
+    {q && <AddToList item={{ name: q, qty: null, unit: typical && typical.unit !== "each" ? typical.unit : "" }} />}
     {q && (found.length > 0 || trade.length > 0) && <p className="toggles"><span>Prices {inc ? "include" : "exclude"} VAT. <Link href={link({ vat: inc ? "ex" : "inc" })}>{inc ? "Show without VAT" : "Show with VAT"}</Link></span>
       {found.some((o) => o.in_stock !== null) && <Link href={stockOnly ? link({ stock: "" }) : link({ stock: "in" })}>{stockOnly ? "Show everything" : "Only show items in stock online"}</Link>}</p>}
     {trade.length > 0 && <section><h2>Your trade prices</h2><ul className="found">{trade.sort((a, b) => a.price - b.price).map((f) => <li key={f.ref}><h3>{f.name}</h3><div className="offer"><span>{f.merchant}</span><span><strong>{show(f.price)}</strong> {per(f.unit)}</span></div></li>)}</ul></section>}

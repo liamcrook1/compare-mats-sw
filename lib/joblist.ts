@@ -1,8 +1,8 @@
 import { VAT_RATE } from "./compare";
-import { guideFor, type Guide } from "./guide";
+import { guide, guidesFor, type Guide } from "./guide";
 import type { ComparisonData, Quote } from "./types";
 
-export type Item = { id: string; name: string; qty: number | null; unit: string };
+export type Item = { id: string; name: string; qty: number | null; unit: string; /** Set when we know exactly which guide price applies. */ g?: string };
 export type Shop = { id: string; name: string; vat: "ex" | "inc"; delivery: number | null; prices: Record<string, number | null> };
 export type Job = { id: string; title: string; items: Item[]; shops: Shop[] };
 export const LIMIT = { items: 60, shops: 5, jobs: 20 };
@@ -36,11 +36,11 @@ export const parseList = (text: string): Item[] => text.split(/\r?\n|;/).map(par
 
 /** The typical price for an item, only when it is sold by the same unit. */
 export function typicalFor(i: Item): Guide | null {
-  const g = guideFor(i.name);
-  if (!g) return null;
-  const same = (a: string) => (a === "board" ? "sheet" : a), u = same(i.unit.trim().toLowerCase().replace(/s$/, "")), want = same(g.unit);
-  if (u === want) return g;
-  return ["", "each", "no", "nr"].includes(u) && ["brick", "block", "sheet", "bag", "bulk bag", "tub"].includes(want) ? g : null;
+  const same = (a: string) => (a === "board" ? "sheet" : a), u = same(i.unit.trim().toLowerCase().replace(/s$/, ""));
+  // Something counted, such as a sheet or a bag, can be listed without a unit. A length or an area cannot.
+  const fits = (g: Guide) => { const want = same(g.unit); return u === want || (["", "each", "no", "nr"].includes(u) && !["m²", "metre"].includes(want)); };
+  const known = i.g ? guide(i.g) : null;
+  return known ? (fits(known) ? known : null) : guidesFor(i.name).find(fits) ?? null;
 }
 export function typicalTotal(items: Item[]) {
   let low = 0, high = 0, count = 0;
@@ -66,15 +66,15 @@ export const itemText = (i: Item) => `${i.qty ? `${i.qty.toLocaleString("en-GB")
 
 /** A link that carries the list after the #, so it is never sent to our server. Prices are left out on purpose. */
 export function packList(job: Job): string {
-  const bytes = new TextEncoder().encode(JSON.stringify([job.title, job.items.map((i) => [i.name, i.qty, i.unit])]));
+  const bytes = new TextEncoder().encode(JSON.stringify([job.title, job.items.map((i) => (i.g ? [i.name, i.qty, i.unit, i.g] : [i.name, i.qty, i.unit]))]));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 export function unpackList(s: string): Job | null {
   try {
     const raw: unknown = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
     if (!Array.isArray(raw) || !Array.isArray(raw[1])) return null;
-    const items = raw[1].slice(0, LIMIT.items).filter((x): x is [string, number | null, string] => Array.isArray(x) && typeof x[0] === "string" && !!x[0].trim())
-      .map((x) => ({ id: newId(), name: x[0].slice(0, 200), qty: typeof x[1] === "number" && Number.isFinite(x[1]) && x[1] > 0 ? x[1] : null, unit: typeof x[2] === "string" ? x[2].slice(0, 20) : "" }));
+    const items = raw[1].slice(0, LIMIT.items).filter((x): x is [string, number | null, string, string?] => Array.isArray(x) && typeof x[0] === "string" && !!x[0].trim())
+      .map((x) => ({ id: newId(), name: x[0].slice(0, 200), qty: typeof x[1] === "number" && Number.isFinite(x[1]) && x[1] > 0 ? x[1] : null, unit: typeof x[2] === "string" ? x[2].slice(0, 20) : "", ...(typeof x[3] === "string" && guide(x[3]) ? { g: x[3] } : {}) }));
     return items.length ? { ...newJob(typeof raw[0] === "string" ? raw[0].slice(0, 80) : ""), items } : null;
   } catch { return null; }
 }
@@ -87,6 +87,11 @@ export function loadJobs(): Saved {
 }
 /** False when the browser will not keep it, such as in some private windows. */
 export function saveJobs(s: Saved): boolean { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
+/** Starts a new list from a ready-made job and opens it. */
+export function addJob(title: string, items: Omit<Item, "id">[]): boolean {
+  const s = loadJobs(), j = { ...newJob(title), items: items.map((i) => ({ ...i, id: newId() })) };
+  return saveJobs({ open: j.id, jobs: [j, ...s.jobs.filter((x) => x.items.length || x.title)].slice(0, LIMIT.jobs) });
+}
 /** Adds one item to whichever list is open. */
 export function addToOpenJob(item: Omit<Item, "id">): "added" | "full" | "failed" {
   const s = loadJobs(), job = s.jobs.find((j) => j.id === s.open) ?? s.jobs[0];

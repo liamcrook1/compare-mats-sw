@@ -14,13 +14,13 @@ describe("reading a list", () => {
   it("writes items back in plain words", () => expect([itemText(item("sand", 2, "bulk bag")), itemText(item("bricks", 500)), itemText(item("cement", 1, "bag")), itemText(item("slabs", 4, "m²"))]).toEqual(["2 bulk bags sand", "500 bricks", "1 bag cement", "4 m² slabs"]));
 });
 describe("typical cost of a list", () => {
-  it("only prices items sold by the same unit", () => expect([item("facing bricks", 5), item("sharp sand", 5, "bag"), item("sharp sand", 5), item("timber 47x100", 5, "length"), item("timber 47x100", 5, "metre"), item("paving slabs", 5), item("plasterboard", 5, "sheet")].map((i) => typicalFor(i)?.id ?? null)).toEqual(["facing", null, "sharp", null, "timber", null, "board"]));
+  it("only prices items sold by the same unit", () => expect([item("facing bricks", 5), item("sharp sand", 5, "bag"), item("sharp sand", 5), item("timber 47x100", 5, "length"), item("timber 47x100", 5, "metre"), item("paving slabs", 5), item("plasterboard", 5, "sheet")].map((i) => typicalFor(i)?.id ?? null)).toEqual(["facing", "sharpbag", "sharp", null, "timber", null, "board"]));
   it("adds up and says how many it covers", () => expect(typicalTotal([item("plasterboard", 10), item("door", 2), item("cement", null)])).toEqual({ low: 100, high: 150, count: 1 }));
   it("puts prices on the same VAT basis before judging", () => {
     const g = guide("board"); // £10 to £15 with VAT
     expect([verdict(13, "ex", g), verdict(13, "inc", g), verdict(12.5, "ex", g), verdict(8, "ex", g)]).toEqual(["above", "typical", "typical", "below"]);
-    const u = guide("cement"); // £6.80 to £9.50, VAT not stated
-    expect([verdict(9.4, "ex", u), verdict(9.6, "ex", u), verdict(6, "ex", u), verdict(5, "ex", u)]).toEqual(["typical", "above", "typical", "below"]);
+    const u = guide("paint"); // £24 to £32, VAT not stated
+    expect([verdict(31, "ex", u), verdict(33, "ex", u), verdict(21, "ex", u), verdict(19, "ex", u)]).toEqual(["typical", "above", "typical", "below"]);
   });
 });
 describe("comparing and sharing", () => {

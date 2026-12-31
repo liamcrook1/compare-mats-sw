@@ -1,4 +1,4 @@
-import type { Kind } from "@/lib/calc";
+import type { PictureKind } from "@/lib/guide";
 
 /** Flat drawings of each material on a 96 x 72 grid, so they can be used small in a tile or large in the scene. */
 const C = { brick: "#cf3b22", brick2: "#e2674d", brick3: "#a92c17", ink: "#1b1e25", grey: "#c3c8d1", grey2: "#9aa1ad", pale: "#e8eaee", wood: "#e3ab6b", wood2: "#c78845", mint: "#8fe3bd", mint2: "#0b7a53", pink: "#f5b8b8", gold: "#f2c14e", white: "#fff" };
@@ -17,11 +17,19 @@ const Heap = ({ tone, dots }: { tone: string; dots: string }) => <><path d="M6 6
 const Paint = () => <><path d="M26 22h44l-3 40H29z" fill={C.pale} /><ellipse cx="48" cy="22" rx="22" ry="6" fill={C.mint} /><path d="M27.500 40h41l-.900 12H28.400z" fill={C.mint2} /><path d="M26 22q22-34 44 0" fill="none" stroke={C.grey2} strokeWidth="2.200" /></>;
 const Timber = () => <>{[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => <g key={`${r}${c}`} transform={`translate(${12 + c * 18.500} ${14 + r * 16})`}><rect width="17" height="14.500" rx="1" fill={(r + c) % 2 ? C.wood : "#edbd84"} /><path d="M3 11q5.500-10 11 0M6 12q2.500-5 5 0" fill="none" stroke={C.wood2} strokeWidth="1.300" /></g>))}</>;
 
-export const art: Record<Kind | "timber", () => React.ReactNode> = {
-  bricks: Bricks, blocks: Blocks, plasterboard: Plaster, insulation: Insulation, paving: Paving, concrete: () => <Bag />, timber: Timber, paint: Paint,
+const Roof = () => <><path d="M6 62L48 10l42 52z" fill={C.brick3} />{[0, 1, 2, 3].map((r) => Array.from({ length: r + 2 }, (_, c) => <path key={`${r}${c}`} d={`M${48 - (r + 2) * 7.500 + c * 15} ${22 + r * 11}h14v8a7 5 0 0 1-14 0z`} fill={(r + c) % 2 ? C.brick : C.brick2} />))}</>;
+const Pipe = () => <><path d="M10 26h46a14 14 0 0 1 14 14v22" fill="none" stroke="#d9743a" strokeWidth="18" /><path d="M10 21h46" stroke="#eb9a69" strokeWidth="4" /><path d="M6 14h9v24H6zM58 56h24v9H58z" fill="#b95a25" /></>;
+const Cable = () => <><circle cx="42" cy="38" r="27" fill={C.pale} /><circle cx="42" cy="38" r="21" fill="none" stroke={C.grey2} strokeWidth="6" /><circle cx="42" cy="38" r="13" fill="none" stroke={C.grey} strokeWidth="5" /><circle cx="42" cy="38" r="6" fill={C.ink} /><path d="M62 52q12 12 26 6" fill="none" stroke={C.grey2} strokeWidth="6" strokeLinecap="round" /></>;
+const Tile = () => <>{[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={11 + c * 19} y={9 + r * 19} width="17" height="17" rx="1.500" fill={(r * 2 + c) % 3 ? C.pale : C.mint} />))}</>;
+const Fence = () => <>{[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M${17 + i * 10.500} 14h9.500v44h-9.500z`} fill={i % 2 ? C.wood : "#edbd84"} />)}<path d="M8 8h8v56H8zM80 8h8v56h-8z" fill={C.grey2} /><path d="M16 58h64v6H16z" fill={C.grey} /></>;
+const Fixing = () => <>{[0, 1, 2].map((i) => <g key={i} transform={`translate(${18 + i * 24} 8)`}><path d="M0 0h14l-2 7H2z" fill={C.grey2} /><path d="M4 7h6v36l-3 9-3-9z" fill={C.grey} /><path d="M3 16l8-3M3 23l8-3M3 30l8-3M3 37l8-3" stroke={C.grey2} strokeWidth="2" /></g>)}</>;
+const Lawn = () => <><path d="M8 40h64v20H8z" fill="#8a5a35" /><path d="M8 32h64v10H8z" fill="#3f9a62" /><circle cx="74" cy="42" r="17" fill="#8a5a35" /><circle cx="74" cy="42" r="17" fill="none" stroke="#3f9a62" strokeWidth="6" /><circle cx="74" cy="42" r="7" fill="none" stroke="#3f9a62" strokeWidth="4" />{[14, 26, 38, 50].map((x) => <path key={x} d={`M${x} 32l3-9 3 9z`} fill="#3f9a62" />)}</>;
+
+export const art: Record<PictureKind, () => React.ReactNode> = {
+  bricks: Bricks, blocks: Blocks, plasterboard: Plaster, insulation: Insulation, paving: Paving, concrete: () => <Bag />, timber: Timber, paint: Paint, roof: Roof, pipe: Pipe, cable: Cable, tile: Tile, fence: Fence, fixing: Fixing, lawn: Lawn,
   sand: () => <Heap tone={C.gold} dots="#e0ab35" />, subbase: () => <Heap tone={C.grey2} dots={C.pale} />, gravel: () => <Heap tone={C.wood} dots="#f6dcbc" />,
 };
-export function Picture({ kind }: { kind: Kind | "timber" }) { const A = art[kind]; return <svg viewBox="0 0 96 72" aria-hidden="true" focusable="false"><A /></svg>; }
+export function Picture({ kind }: { kind: PictureKind }) { const A = art[kind]; return <svg viewBox="0 0 96 72" aria-hidden="true" focusable="false"><A /></svg>; }
 
 /** Three ways to get concrete: mix it, a drum lorry, or a lorry that mixes on site. */
 export function ConcreteArt({ way }: { way: "own" | "lorry" | "site" }) {
