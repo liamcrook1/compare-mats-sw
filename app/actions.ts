@@ -62,7 +62,8 @@ export async function setPassword(_: FormState, f: FormData): Promise<FormState>
   redirect("/app");
 }
 
-export async function startPro(): Promise<void> {
+export async function startPlan(f: FormData): Promise<void> {
+  const price = field(f, "plan") === "premium" ? process.env.STRIPE_PREMIUM_PRICE_ID! : process.env.STRIPE_PRICE_ID!;
   const user = await requireUser();
   if (!hasPayments()) redirect("/account?notice=payments-off");
   const account = await getAccount(user.id);
@@ -73,7 +74,7 @@ export async function startPro(): Promise<void> {
   if (subs.data.length) redirect("/account?notice=paid");
   const session = await stripe().checkout.sessions.create({
     mode: "subscription", customer,
-    line_items: [{ price: process.env.STRIPE_PRICE_ID!, quantity: 1 }],
+    line_items: [{ price, quantity: 1 }],
     success_url: `${siteUrl()}/account?notice=paid`, cancel_url: `${siteUrl()}/pricing`,
   });
   redirect(session.url!);

@@ -7,12 +7,14 @@ export const site = {
   businessAddress: "",
   contactEmail: "liamcrookcontracts@gmail.com",
 
-  // Shown on the pricing page. The amount actually charged is the one set in Stripe,
+  // Shown on the pricing page. The amounts actually charged are the ones set in Stripe,
   // so keep the two the same.
   proPriceLabel: "£8.99",
+  premiumPriceLabel: "£14.99",
 
   free: { comparisons: 3, reads: 15 },
   pro: { comparisons: 20, reads: 100 },
+  premium: { comparisons: 40, reads: 150 },
 
   maxQuotes: 6,
   maxLinesPerQuote: 250,

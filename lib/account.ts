@@ -14,12 +14,13 @@ export async function getAccount(userId: string) {
   if (account.error) throw account.error;
   if (usage.error) throw usage.error;
   const a = account.data;
-  // past_due keeps access while Stripe retries the card.
+  // `pro` means on any paid plan. past_due keeps access while Stripe retries the card.
   const pro = ["active", "trialing", "past_due"].includes(a?.subscription_status ?? "");
   const used = (k: Kind) => usage.data.find((u) => u.kind === k)?.used ?? 0;
-  const limits = pro ? site.pro : site.free;
+  const plan = !pro ? "free" as const : a?.plan === "premium" ? "premium" as const : "pro" as const;
+  const limits = site[plan];
   return {
-    pro, limits, status: a?.subscription_status as string | null,
+    pro, plan, planName: { free: "Free", pro: "Pro", premium: "Premium" }[plan], limits, status: a?.subscription_status as string | null,
     customerId: (a?.stripe_customer_id ?? null) as string | null,
     paidUntil: (a?.paid_until ?? null) as string | null,
     cancels: !!a?.cancels,

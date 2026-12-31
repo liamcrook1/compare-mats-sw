@@ -15,6 +15,7 @@ export async function syncCustomer(customerId: string) {
   const end = sub?.items.data[0]?.current_period_end;
   const { error } = await adminClient().from("accounts").update({
     subscription_status: sub?.status ?? null,
+    plan: !sub ? null : sub.items.data[0]?.price?.id === process.env.STRIPE_PREMIUM_PRICE_ID ? "premium" : "pro",
     paid_until: end ? new Date(end * 1000).toISOString() : null,
     cancels: !!(sub && (sub.cancel_at_period_end || sub.cancel_at)),
   }).eq("stripe_customer_id", customerId);

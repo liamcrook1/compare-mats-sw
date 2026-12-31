@@ -43,7 +43,8 @@ Do not fill this with prices copied from merchants' websites. Travis Perkins' we
 
 ## Before you open it to the public
 - [ ] Fill in the business name, address and contact email in `lib/config.ts`. Until then the privacy and terms pages say they are missing.
-- [ ] Choose the Pro price. Change `proPriceLabel` in `lib/config.ts` **and** the price in Stripe.
+- [ ] Prices are £8.99 (Pro) and £14.99 (Premium). To change one, edit `lib/config.ts` **and** the price in Stripe.
+- [ ] In Stripe, let customers switch between the two plans in the customer portal.
 - [ ] Try at least ten real quotes from different merchants, and check every line.
 - [ ] Sign up with a new email address, pay with Stripe's test card, cancel, and reset the password.
 - [ ] Have someone qualified check the privacy and terms pages. They are plain starting drafts, not legal advice.
