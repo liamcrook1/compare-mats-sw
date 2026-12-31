@@ -12,7 +12,7 @@ const one = (n: number) => up(n * 10) / 10;
 const line = (name: string, qty: number, unit: string, g?: string): Line => ({ name, qty, unit, ...(g ? { g } : {}) });
 /** Bulk bags of 850kg. */
 const bags = (m3: number, density: number) => up((m3 * density) / 0.85);
-const mot = (area: number, mm: number) => line("MOT Type 1", bags((area * mm) / 1000 * 1.1, 2.1), "bulk bag", "mot");
+const mot = (area: number, mm: number, spare: number) => line("MOT Type 1", bags(((area * mm) / 1000) * more(spare), 2.1), "bulk bag", "mot");
 const more = (pct: number) => 1 + pct / 100;
 const size = (key: string, label: string, start: number): FieldDef => ({ key, label: `${label} (m)`, start, min: 0.05, max: 500 });
 const L = (n: number) => size("l", "Length", n), W = (n: number) => size("w", "Width", n), H = (n: number) => size("h", "Height", n);
@@ -28,8 +28,8 @@ const dig = (depth: (v: Values) => number): Extra => ({ key: "skip", name: "Skip
 
 export const templates: Template[] = [
   { id: "patio", name: "Patio", title: "Patio materials", kind: "paving", fields: [L(5), W(4)],
-    settings: [mm("sub", "MOT Type 1 depth", 100), mm("bed", "Mortar bed depth", 40), pct("spare", "Spare slabs", 10), each("mix", "Cement bags per m³ of mortar", 12, 0)],
-    build: ({ l, w, sub, bed, spare, mix }) => { const a = l * w, m = (a * bed) / 1000; return [line("Concrete paving slabs", one(a * more(spare)), "m²", "slabs"), mot(a, sub), line("Sharp sand", bags(m * 1.1, 1.6), "bulk bag", "sharp"), line("Cement, 25kg", up(m * mix), "bag", "cement")]; },
+    settings: [mm("sub", "MOT Type 1 depth", 100), pct("extra", "Extra MOT and sand, uneven ground", 10), mm("bed", "Mortar bed depth", 40), pct("spare", "Spare slabs", 10), each("mix", "Cement bags per m³ of mortar", 12, 0)],
+    build: ({ l, w, sub, extra, bed, spare, mix }) => { const a = l * w, m = (a * bed) / 1000; return [line("Concrete paving slabs", one(a * more(spare)), "m²", "slabs"), mot(a, sub, extra), line("Sharp sand", bags(m * more(extra), 1.6), "bulk bag", "sharp"), line("Cement, 25kg", up(m * mix), "bag", "cement")]; },
     extras: [{ key: "joint", name: "Jointing compound", basis: "One 15kg tub for every 12m²", line: ({ l, w }) => line("Paving jointing compound, 15kg", up((l * w) / 12), "tub", "jointing") }, { key: "edge", name: "Concrete edging", basis: "All the way round", line: ({ l, w }) => line("Concrete edging kerbs, 915mm", up((2 * (l + w)) / 0.915), "each", "edging") }, { key: "weed", name: "Weed membrane", basis: "The whole area plus 10% for overlaps", line: ({ l, w }) => line("Weed membrane", one(l * w * 1.1), "m²") }, dig((v) => v.sub + v.bed + 40)],
     leaves: "Labour, delivery, drainage and tool hire." },
   { id: "garden-wall", name: "Garden wall", title: "Garden wall materials", kind: "bricks", fields: [L(6), H(1), { key: "t", label: "Thickness", start: 120, options: [{ label: "One brick (215mm)", value: 120 }, { label: "Half brick (102mm)", value: 60 }] }],
@@ -38,13 +38,13 @@ export const templates: Template[] = [
     extras: [{ key: "foot", name: "Concrete footing", basis: "Your footing size above, plus 10%", line: ({ l, fw, fd }) => line("Concrete for the footing", one((l * fw * fd * 1.1) / 1e6), "m³") }, { key: "cope", name: "Coping stones", basis: "600mm long, with 5% spare", line: ({ l }) => line("Coping stones, 600mm", up((l * 1.05) / 0.6), "each") }, { key: "dpc", name: "Damp-proof course", basis: "30m rolls, with 5% for laps", line: ({ l }) => line("Damp-proof course, 30m roll", up((l * 1.05) / 30), "roll") }, { key: "skip", name: "Skip for the footing", basis: "Sized from the footing, plus 30% for loose soil", line: ({ l, fw, fd }) => skip((l * fw * fd) / 1e6) }],
     leaves: "Piers, labour and delivery. Get advice on the footing, and on any wall over 1m high or holding back soil." },
   { id: "shed-base", name: "Shed base", title: "Shed base materials", kind: "concrete", fields: [L(3), W(2.4)],
-    settings: [mm("con", "Concrete depth", 100), mm("sub", "MOT Type 1 depth", 100), pct("spare", "Contingency on concrete", 10)],
-    build: ({ l, w, con, sub, spare }) => [line("Concrete", one((l * w * con * more(spare)) / 1000), "m³"), mot(l * w, sub)],
+    settings: [mm("con", "Concrete depth", 100), mm("sub", "MOT Type 1 depth", 100), pct("extra", "Extra MOT, uneven ground", 10), pct("spare", "Contingency on concrete", 10)],
+    build: ({ l, w, con, sub, extra, spare }) => [line("Concrete", one((l * w * con * more(spare)) / 1000), "m³"), mot(l * w, sub, extra)],
     extras: [{ key: "edge", name: "Timber edging", basis: "All the way round, in 1.83m boards", line: ({ l, w }) => line("Timber gravel boards, 22 x 150mm, 1.83m", up((2 * (l + w)) / 1.83), "each", "timberboard") }, { key: "dpm", name: "Damp-proof membrane", basis: "4 x 25m rolls, with 20% for laps and edges", line: ({ l, w }) => line("Damp-proof membrane, 1200 gauge, 4 x 25m", up((l * w * 1.2) / 100), "roll", "dpm") }, { key: "mesh", name: "Steel mesh", basis: "A142 mesh, with 15% for laps", line: ({ l, w }) => line("A142 steel mesh", one(l * w * 1.15), "m²") }, dig((v) => v.con + v.sub)],
     leaves: "Labour, delivery and tool hire." },
   { id: "driveway", name: "Block paved drive", title: "Block paved driveway materials", kind: "paving", fields: [L(8), W(4)],
-    settings: [mm("sub", "MOT Type 1 depth", 150), mm("bed", "Sharp sand depth", 40), pct("spare", "Spare blocks", 8), each("kiln", "Area one bag of kiln-dried sand fills (m²)", 8)],
-    build: ({ l, w, sub, bed, spare, kiln }) => { const a = l * w; return [line("Concrete block paving", one(a * more(spare)), "m²", "blockpaving"), mot(a, sub), line("Sharp sand", bags((a * bed * 1.1) / 1000, 1.6), "bulk bag", "sharp"), line("Concrete edging kerbs, 915mm", up((2 * (l + w)) / 0.915), "each", "edging"), line("Kiln-dried sand, 25kg", up(a / kiln), "bag", "kilnsand")]; },
+    settings: [mm("sub", "MOT Type 1 depth", 150), pct("extra", "Extra MOT and sand, uneven ground", 10), mm("bed", "Sharp sand depth", 40), pct("spare", "Spare blocks", 8), each("kiln", "Area one bag of kiln-dried sand fills (m²)", 8)],
+    build: ({ l, w, sub, extra, bed, spare, kiln }) => { const a = l * w; return [line("Concrete block paving", one(a * more(spare)), "m²", "blockpaving"), mot(a, sub, extra), line("Sharp sand", bags((a * bed * more(extra)) / 1000, 1.6), "bulk bag", "sharp"), line("Concrete edging kerbs, 915mm", up((2 * (l + w)) / 0.915), "each", "edging"), line("Kiln-dried sand, 25kg", up(a / kiln), "bag", "kilnsand")]; },
     extras: [{ key: "haunch", name: "Concrete to hold the edging", basis: "About 0.02m³ for each metre", line: ({ l, w }) => line("Concrete for edging", one(2 * (l + w) * 0.02), "m³") }, { key: "geo", name: "Geotextile membrane", basis: "The whole area plus 10% for overlaps", line: ({ l, w }) => line("Geotextile membrane", one(l * w * 1.1), "m²") }, { key: "drain", name: "Drainage channel", basis: "Across the width, in 1m lengths", line: ({ w }) => line("Drainage channel, 1m", up(w), "each") }, dig((v) => v.sub + v.bed + 50)],
     leaves: "Labour, delivery and plate hire. A front drive over 5m² may need planning permission unless the water drains on your own land." },
   { id: "stud-wall", name: "Stud wall", title: "Stud wall materials", kind: "timber", fields: [L(4), H(2.4)],
