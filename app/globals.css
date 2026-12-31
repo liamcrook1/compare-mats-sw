@@ -97,8 +97,8 @@ textarea { min-height: 8rem; resize: vertical; }
 .checks li { padding: .6rem 0; border-bottom: 1px solid var(--rule); }
 
 /* Pictures you can press */
-.tiles { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.25rem; }
-.tiles button, .tiles a { font: inherit; font-size: .93rem; font-weight: 600; color: var(--ink); text-decoration: none; text-align: center; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: .8rem .3rem .65rem; cursor: pointer; display: grid; gap: .5rem; justify-items: center; align-content: end; }
+.tiles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.25rem; }
+.tiles button, .tiles a { font: inherit; font-size: .9rem; font-weight: 600; color: var(--ink); text-decoration: none; text-align: center; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: .8rem .3rem .65rem; cursor: pointer; display: grid; gap: .5rem; justify-items: center; align-content: end; }
 .tiles svg { width: min(100%, 4.6rem); height: auto; }
 .tiles button:hover, .tiles a:hover { border-color: var(--edge); }
 .tiles [aria-pressed="true"] { border-color: var(--brick); box-shadow: inset 0 0 0 1px var(--brick); background: var(--blush); }
@@ -113,6 +113,21 @@ textarea { min-height: 8rem; resize: vertical; }
 .pricerow output { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; padding: .25rem .4rem; border-radius: 6px; }
 .pricerow .best { background: var(--mint); }
 .save { color: var(--mint-deep); }
+.range { font-size: 1.3rem; font-weight: 700; letter-spacing: -.015em; margin-bottom: .6rem; }
+.mixes { margin-top: 2.5rem; } .mixes > .between { margin-bottom: 1rem; } .mixes > .between h3 { font-size: 1.6rem; margin: 0; }
+.inline { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; } .inline label { margin: 0; } .inline select { width: auto; max-width: 100%; }
+.ways { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.ways svg { width: 100%; max-width: 11rem; height: auto; display: block; margin-bottom: 1rem; }
+.ways h4 { font-size: 1.15rem; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; } .ways p:last-child { margin: 0; }
+.ways .tag { font-size: .85rem; padding: .2rem .65rem; } .ways .fit { border-color: var(--mint-deep); box-shadow: inset 0 0 0 1px var(--mint-deep); }
+.mixes > .calcgrid { margin-top: 1.75rem; } .calcfields .wide { grid-column: 1 / -1; }
+.ask { margin: 0 0 1rem; } .ask summary { cursor: pointer; font-weight: 600; padding: .5rem 0; } .ask p { white-space: pre-wrap; background: var(--yard); border-radius: var(--r2); padding: 1rem; font-size: .95rem; }
+.mixquote { border: 0; border-bottom: 1px solid var(--rule); margin: 0 0 1rem; padding: 0 0 .9rem; min-width: 0; }
+.mixhead { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: .6rem; margin-bottom: .6rem; }
+.mixnums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; align-items: end; } .mixnums label { font-size: .88rem; line-height: 1.25; }
+.mixquote output { display: block; min-height: 1.7rem; margin-top: .6rem; } .mixquote output > span:first-child { font-weight: 700; font-variant-numeric: tabular-nums; } .mixquote .best { background: var(--mint); padding: .15rem .45rem; border-radius: 6px; }
+.fair { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 2rem; } .fair svg { width: 7rem; flex: none; height: auto; } .fair h2 { margin-bottom: .3em; } .fair h2 span { font-size: 1.1rem; font-weight: 500; letter-spacing: 0; } .fair p { margin: 0; }
+.typical { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .typical th, .typical td { text-align: left; padding: .75rem .75rem .75rem 0; border-bottom: 1px solid var(--rule); font-weight: 500; vertical-align: top; } .typical thead th { font-weight: 700; } .typical .small { display: block; }
 .near { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; margin-top: 1.75rem; }
 .nearbox input { text-transform: uppercase; font-size: 1.2rem; min-height: 3.4rem; margin-bottom: .5rem; } .nearbox input::placeholder { text-transform: none; }
 .near ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .6rem; }
@@ -192,6 +207,8 @@ mark { background: var(--mint); color: inherit; padding: .1em .35em; border-radi
   .top nav a.small-btn { width: auto; justify-self: start; margin-top: .75rem; }
   .herogrid, .split, .calcgrid, .near { grid-template-columns: minmax(0, 1fr); } .hero h1 { max-width: none; }
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tiles.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tiles.five > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .calc .tiles > :last-child { grid-column: 1 / -1; } .ways { grid-template-columns: minmax(0, 1fr); } .ways svg { max-width: 9rem; } .mixnums { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inline { display: block; } .inline label { margin-bottom: .3rem; } .fair { display: block; } .fair svg { width: 5rem; }
+  .typical thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .typical tr { display: block; padding: .75rem 0; border-bottom: 1px solid var(--rule); } .typical th, .typical td { display: block; border: 0; padding: .1rem 0; } .typical .small { display: inline; }
   .steps { grid-template-columns: minmax(0, 1fr); } .near ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .near li > * { height: 100%; }
   .pricerow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.2rem; }
   .search input { min-height: 3.1rem; font-size: 1rem; } .search .btn { padding-inline: 1.1rem; }

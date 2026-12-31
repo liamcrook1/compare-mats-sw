@@ -19,9 +19,20 @@ const Timber = () => <>{[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => <g key={`${
 
 export const art: Record<Kind | "timber", () => React.ReactNode> = {
   bricks: Bricks, blocks: Blocks, plasterboard: Plaster, insulation: Insulation, paving: Paving, concrete: () => <Bag />, timber: Timber, paint: Paint,
-  subbase: () => <Heap tone={C.grey2} dots={C.pale} />, gravel: () => <Heap tone={C.wood} dots="#f6dcbc" />,
+  sand: () => <Heap tone={C.gold} dots="#e0ab35" />, subbase: () => <Heap tone={C.grey2} dots={C.pale} />, gravel: () => <Heap tone={C.wood} dots="#f6dcbc" />,
 };
 export function Picture({ kind }: { kind: Kind | "timber" }) { const A = art[kind]; return <svg viewBox="0 0 96 72" aria-hidden="true" focusable="false"><A /></svg>; }
+
+/** Three ways to get concrete: mix it, a drum lorry, or a lorry that mixes on site. */
+export function ConcreteArt({ way }: { way: "own" | "lorry" | "site" }) {
+  const wheel = (x: number) => <g key={x}><circle cx={x} cy="82" r="10" fill={C.ink} /><circle cx={x} cy="82" r="4" fill={C.grey} /></g>;
+  const cab = <><path d="M14 46h20a4 4 0 0 1 4 4v28H8V58z" fill={C.brick} /><path d="M17 51h13v12H12z" fill="#fbeeea" /><path d="M8 74h140v6H8z" fill={C.ink} /></>;
+  return <svg viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+    {way === "own" && <><path d="M40 88l22-34M106 88L84 54M44 82h58" stroke={C.ink} strokeWidth="5" strokeLinecap="round" /><path d="M46 20l44-8 20 30-14 22-38 4-16-22z" fill={C.gold} /><path d="M46 20l44-8 5 8-46 9z" fill={C.ink} /><path d="M52 58l52-9" stroke="#d9a531" strokeWidth="4" /><path d="M122 88q14-22 32 0z" fill={C.grey2} /></>}
+    {way === "lorry" && <>{cab}<path d="M46 52l34-26q22-8 44 2l16 20-12 18q-40 14-78 4z" fill={C.pale} /><path d="M66 37l20 36M88 24l24 46M112 24l22 34" stroke={C.brick} strokeWidth="6" /><path d="M136 46l18 26" stroke={C.grey2} strokeWidth="6" strokeLinecap="round" />{[24, 98, 124].map(wheel)}</>}
+    {way === "site" && <>{cab}<path d="M46 24h36l-6 46H52z" fill={C.gold} /><path d="M84 24h36l-6 46H90z" fill={C.grey2} /><path d="M122 34h18v36h-18z" fill={C.mint2} /><path d="M126 70l28-18" stroke={C.ink} strokeWidth="7" strokeLinecap="round" />{[24, 98, 124].map(wheel)}</>}
+  </svg>;
+}
 
 /** The yard on the home page. */
 export function Yard() {
