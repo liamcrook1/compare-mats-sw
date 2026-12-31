@@ -32,6 +32,13 @@ a { color: var(--green); text-underline-offset: .18em; }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding-block: .7rem; }
 .brand { font-weight: 800; font-stretch: 115%; font-size: 1.15rem; color: #fff; text-decoration: none; margin-right: auto; }
 .top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; }
+.mark { flex: none; }
+.menubtn { display: none; font: inherit; font-weight: 650; color: #fff; background: none; border: 2px solid #fff; border-radius: 4px; min-height: 2.75rem; padding: 0 1rem; cursor: pointer; }
+.top nav a.small-btn { min-height: 2.5rem; padding: .3rem .9rem; color: var(--ink); }
+.top nav a.small-btn:hover { text-decoration: none; }
+.skip { position: absolute; left: -99rem; background: var(--marker); color: var(--ink); padding: .75rem 1rem; z-index: 9; }
+.skip:focus { left: 1rem; top: .5rem; }
 .top nav a, .linkbtn { color: #fff; text-decoration: none; padding-block: .45rem; }
 .top nav a:hover, .top .linkbtn:hover { text-decoration: underline; }
 .top :focus-visible { outline-color: var(--marker); box-shadow: none; }
@@ -40,8 +47,12 @@ main .linkbtn { color: var(--green); text-decoration: underline; text-underline-
 main .linkbtn.danger { color: var(--stop); }
 .foot { background: var(--ink); color: #d5dfd8; padding-block: 1.75rem; font-size: .92rem; }
 .foot a { color: #fff; }
-.foot .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
-.foot p { margin: 0; margin-right: auto; }
+.footgrid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.5rem 2.5rem; }
+.foot p { margin: .6rem 0 0; max-width: 34ch; }
+.foot nav { display: grid; align-content: start; }
+.foot nav a { padding: .4rem 0; text-decoration: none; }
+.foot nav a:hover { text-decoration: underline; }
+.foot p.fine { max-width: 72ch; font-size: .85rem; border-top: 1px solid #3a4a40; margin-top: 1.5rem; padding-top: 1rem; }
 
 /* Buttons and forms */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .55rem 1.25rem; border: 2px solid var(--green); border-radius: 4px; background: var(--green); color: #fff; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
@@ -60,14 +71,27 @@ textarea { min-height: 8rem; resize: vertical; }
 .msg.warn { border-color: #d9b900; background: #fffbd9; }
 
 /* Home */
-.hero { background: var(--green); color: #fff; padding-block: clamp(2.25rem, 6vw, 4.25rem) 8rem; }
+.hero { background: var(--green); color: #fff; padding-block: clamp(2.25rem, 6vw, 4.5rem); overflow: hidden; }
 .hero h1 { font-size: clamp(2.2rem, 1.3rem + 4vw, 4.1rem); font-stretch: 122%; font-weight: 800; max-width: 17ch; margin-bottom: .4em; }
 .hero p { font-size: 1.15rem; max-width: 54ch; }
 .hero .btn.plain { color: #fff; border-color: #fff; }
 .hero .btn.plain:hover { background: #fff; color: var(--green-deep); }
 .hero a:not(.btn) { color: #fff; }
 .hero .search { margin: 1.5rem 0 1rem; }
-.demo { margin-top: -5.5rem; }
+.herogrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); gap: 3rem; align-items: center; }
+.courses { display: grid; gap: .55rem; }
+.courses div { display: flex; gap: .55rem; }
+.courses i { height: 2.6rem; background: var(--green-deep); }
+.courses .low i { background: var(--marker); }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; }
+.hero .chips a { display: inline-block; color: #fff; border: 1px solid #9fd0b1; border-radius: 4px; padding: .5rem .8rem; text-decoration: none; }
+.hero .chips a:hover { background: #fff; color: var(--green-deep); }
+.paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0; }
+.paths > section { padding: clamp(2rem, 5vw, 3.5rem) max(1rem, calc((100vw - 72rem) / 2)); }
+.paths > section:first-child { background: var(--marker); padding-right: 2.5rem; }
+.paths > section:last-child { background: var(--paper); padding-left: 2.5rem; }
+.paths ul { padding-left: 1.2rem; margin: 0 0 1.5rem; } .paths li { margin-bottom: .4rem; }
+.qa details { border-bottom: 1px solid var(--rule); } .qa summary { cursor: pointer; font-weight: 650; padding: .95rem 0; } .qa details p { margin: 0 0 1.1rem; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); counter-reset: s; }
 .steps li { counter-increment: s; border-top: 4px solid var(--green); padding-top: .9rem; }
 .steps h3::before { content: counter(s) ". "; }
@@ -139,6 +163,14 @@ mark { background: var(--marker); color: inherit; padding: .05em .25em; box-deco
 .price span { font-size: 1rem; font-weight: 500; font-stretch: 100%; }
 
 @media (max-width: 46rem) {
+  .menubtn { display: block; }
+  .top nav { display: none; flex-basis: 100%; }
+  .top nav.open { display: grid; padding: .5rem 0 .75rem; }
+  .top nav.open > * { border-top: 1px solid #3a4a40; } .top nav a, .top .linkbtn { padding-block: .75rem; width: 100%; text-align: left; }
+  .top nav a.small-btn { width: auto; justify-self: start; margin-top: .75rem; }
+  .herogrid { grid-template-columns: 1fr; gap: 2rem; } .courses i { height: 1.5rem; } .courses div:nth-child(n+5), .courses div:first-child { display: none; }
+  .paths > section { padding-inline: 1rem !important; }
+  .footgrid { grid-template-columns: 1fr 1fr; } .footgrid > :first-child { grid-column: 1 / -1; }
   .cmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cmp, .cmp tbody, .cmp tfoot, .cmp tr, .cmp th, .cmp td { display: block; }
   .cmp tr { padding: .8rem 0; border-bottom: 1px solid var(--rule); }

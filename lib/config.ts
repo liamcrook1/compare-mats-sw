@@ -1,6 +1,6 @@
 // The settings you are most likely to change. Everything here is shown on the site.
 export const site = {
-  name: "Compare Mats SW",
+  name: "Compare Mats",
   // The business behind the site. Shown in the footer, privacy page and terms.
   // Leave empty until decided: the pages show a clear "to be added" note instead.
   businessName: "Compare Mats",

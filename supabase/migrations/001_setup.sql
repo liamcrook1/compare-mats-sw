@@ -1,4 +1,4 @@
--- Compare Mats SW database. Paste all of this into Supabase > SQL Editor and press Run, once.
+-- Compare Mats database. Paste all of this into Supabase > SQL Editor and press Run, once.
 
 create table public.accounts (
   user_id uuid primary key references auth.users(id) on delete cascade,

@@ -7,7 +7,10 @@ const stores: { name: string; search: string }[] = [
   { name: "Travis Perkins", search: "https://www.travisperkins.co.uk/search/?text=" },
   { name: "Bradfords", search: "https://www.bradfords.co.uk/catalogsearch/result/?q=" },
 ];
+export const storeNames = stores.map((s) => s.name);
 export const storeLinks = (q: string, except: string[] = []) => {
   const have = new Set(except.map((m) => m.toLowerCase()));
   return stores.filter((s) => !have.has(s.name.toLowerCase())).map((s) => ({ name: s.name, url: s.search + encodeURIComponent(q) }));
 };
+
+export const popular = ["Cement 25kg", "Plasterboard 12.5mm", "Red facing bricks", "C24 timber 47x100", "Insulation board 50mm"];

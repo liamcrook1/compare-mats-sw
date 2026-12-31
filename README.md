@@ -1,4 +1,4 @@
-# Compare Mats SW
+# Compare Mats
 
 People upload quotes from their builders' merchants, check what was read, and get a line-by-line comparison.
 
@@ -12,7 +12,8 @@ You need four accounts. Do the steps in this order, and allow about an hour and 
 3. Under **Authentication > URL Configuration**, set the Site URL to `https://www.comparemats.co.uk` and add the redirect URL `https://www.comparemats.co.uk/**`.
 4. Under **Authentication**, set the minimum password length to 10 and leave email confirmation on.
 5. Set up your own email sender (SMTP) under **Authentication**. Supabase's built-in one is only for testing, so customers would not receive their sign-up emails. Any email sending service works, and you will add a few records to your domain.
-6. Copy the project URL, publishable key and secret key.
+6. Under **Authentication > Emails**, paste in the two branded emails from `supabase/email-templates`.
+7. Copy the project URL, publishable key and secret key.
 
 ### 2. Anthropic (reading quotes)
 Create an API key at platform.claude.com, add credit and **set a monthly spend limit**. This is separate from a Claude subscription and is charged by use.
