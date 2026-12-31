@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useId, useState } from "react";
-import { cost, materials, work, type Field } from "@/lib/calc";
+import { cost, materials, work, type Field, type Material } from "@/lib/calc";
 import { suits, typical as typicalConcrete } from "@/lib/concrete";
 import { gbp, num } from "@/lib/format";
 import { storeLinks } from "@/lib/stores";
+import { AddToList } from "./AddToList";
 import { GuideNote } from "./GuideNote";
 import { Num } from "./Num";
 import { Picture } from "./Pictures";
@@ -12,6 +13,7 @@ import { ReadyMix } from "./ReadyMix";
 const labels: Record<Field, string> = { length: "Length (m)", height: "Height (m)", width: "Width (m)", depth: "Depth (mm)", area: "Wall area (m²)", coats: "Coats" };
 const whole = (n: number) => (n < 20 ? gbp(n) : `£${Math.round(n).toLocaleString("en-GB")}`);
 type Price = { where: string; price: number | null };
+const listName = (m: Material, v: number) => ({ bricks: "Facing bricks", blocks: "Dense concrete blocks, 100mm", plasterboard: `Plasterboard, 12.5mm, ${m.variants?.[v].label}`, insulation: `PIR insulation, ${m.variants?.[v].label}`, paving: `Paving slabs, ${m.variants?.[v].label}`, concrete: "Concrete mix, 20kg", sand: "Sharp sand", subbase: "MOT Type 1", gravel: "Gravel, 10mm", paint: "White matt emulsion paint, 10 litres" })[m.kind];
 const blank = (): Price[] => [{ where: "", price: null }, { where: "", price: null }];
 
 /** Everything happens in the visitor's browser. Nothing they type is sent anywhere. */
@@ -47,7 +49,8 @@ export function Calculator() {
           {load && <p className="range">Typically {whole(load[0])} to {whole(load[1])} delivered</p>}
           {typical && <p className="range">Typically {whole(typical.low)} to {whole(typical.high)}</p>}<p className="soft small">For {num(r.area)}m²{spare > 0 && `, including ${spare}% ${m.extra.said}`}. {m3 && `That is ${num(r.need)} bags of 20kg. `}{r.tonnes && `That is ${num(Math.ceil(r.tonnes * 10 - 1e-6) / 10)} tonnes. `}{m.how}{r.tonnes && r.tonnes > 8 ? " For this much, ask about a loose load too." : ""}</p>
           {lorry && <p>At this size a lorry usually beats bags. Compare your options below, then ask local suppliers.</p>}
-          {typical && <GuideNote g={typical.guide} />}</> : <p>Fill in each size to see the answer.</p>}
+          {typical && <GuideNote g={typical.guide} />}
+          <AddToList item={{ name: lorry ? "Concrete" : listName(m, variant), qty: lorry ? Math.ceil(m3! * 10 - 1e-6) / 10 : m.kind === "paint" ? Math.ceil(r.need / 10 - 1e-6) : r.need, unit: lorry ? "m³" : m.kind === "paint" ? "tub" : m.kind === "bricks" || m.kind === "blocks" ? "" : m.kind === "paving" || (m.kind === "insulation" && !typical) ? "" : typical?.guide.unit ?? "bag" }} /></> : <p>Fill in each size to see the answer.</p>}
         {!lorry && <>
         <h4>1. Check the price{m3 ? " of bags" : ""}</h4><ul className="links">{storeLinks(m.search).map((s) => <li key={s.name}><a className="btn plain sm" href={s.url} target="_blank" rel="nofollow noopener">{s.name}</a></li>)}</ul>
         <h4>2. Type in what each charges per {m.unit[0]}</h4>

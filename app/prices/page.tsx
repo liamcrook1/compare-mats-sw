@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VAT_RATE } from "@/lib/compare";
+import { AddToList } from "@/components/AddToList";
 import { GuideNote } from "@/components/GuideNote";
 import { NearMe } from "@/components/NearMe";
 import { Picture } from "@/components/Pictures";
@@ -48,6 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
         <table className="typical"><thead><tr><th scope="col">Material</th><th scope="col">Typical price</th><th scope="col">Source</th></tr></thead><tbody>{guides.map((g) => <tr key={g.id}><th scope="row"><Link href={`/prices?${new URLSearchParams({ q: g.name.replace(/,/g, "") })}`}>{g.name}</Link></th><td>{gbp(g.low)} to {gbp(g.high)} <span className="soft">per {g.unit}</span>{g.vat === "unstated" && <span className="soft small">VAT basis not stated</span>}</td><td><a href={g.source.url} target="_blank" rel="nofollow noopener">{g.source.name}</a> <span className="soft small">{g.source.checked}</span></td></tr>)}</tbody></table>
         <p className="soft small" style={{ marginTop: "1rem" }}>Prices include VAT unless shown. They exclude delivery, are not quotes and vary by area, brand and quantity.</p></section></>}
     {typical && <section className="card fair"><Picture kind={typical.kind} /><div><h2>Typically {gbp(typical.low)} to {gbp(typical.high)} <span className="soft">per {typical.unit}</span></h2><GuideNote g={typical} /></div></section>}
+    {q && <AddToList item={{ name: q, qty: null, unit: "" }} />}
     {q && (found.length > 0 || trade.length > 0) && <p className="toggles"><span>Prices {inc ? "include" : "exclude"} VAT. <Link href={link({ vat: inc ? "ex" : "inc" })}>{inc ? "Show without VAT" : "Show with VAT"}</Link></span>
       {found.some((o) => o.in_stock !== null) && <Link href={stockOnly ? link({ stock: "" }) : link({ stock: "in" })}>{stockOnly ? "Show everything" : "Only show items in stock online"}</Link>}</p>}
     {trade.length > 0 && <section><h2>Your trade prices</h2><ul className="found">{trade.sort((a, b) => a.price - b.price).map((f) => <li key={f.ref}><h3>{f.name}</h3><div className="offer"><span>{f.merchant}</span><span><strong>{show(f.price)}</strong> {per(f.unit)}</span></div></li>)}</ul></section>}

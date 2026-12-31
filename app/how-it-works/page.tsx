@@ -10,7 +10,7 @@ export default async function Page() {
   const priced = hasAccounts() && (await websiteMerchants().catch(() => [])).length > 0;
   return <><div className="wrap page">
     <h1>How it works</h1>
-    {!hasAccounts() && <p className="msg">Quantities, store searches and suppliers near you work now. Comparing quotes, trade prices and asking merchants open with accounts, which are coming soon.</p>}
+    {!hasAccounts() && <p className="msg">Quantities, job lists, store searches and suppliers near you work now. Reading uploaded quotes and saving trade price lists open with accounts, which are coming soon.</p>}
     <ol className="steps">{([["Add your quotes", "A PDF, photo or pasted text from each merchant."], ["We line them up", "Same units, same VAT basis. You check every line first."], ["Order the best", "One merchant, or a split if that saves more."]] as const).map(([t, d], i) => <li key={t}><StepArt n={(i + 1) as 1 | 2 | 3} /><h2>{t}</h2><p>{d}</p></li>)}</ol>
   </div>
   <section className="section tint"><div className="wrap"><h2>What you get</h2><p className="lead">An example with made-up prices.</p><Sheet data={example} /></div></section>

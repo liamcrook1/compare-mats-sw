@@ -104,7 +104,7 @@ textarea { min-height: 8rem; resize: vertical; }
 .tiles [aria-pressed="true"] { border-color: var(--brick); box-shadow: inset 0 0 0 1px var(--brick); background: var(--blush); }
 .tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .calcgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.25rem; align-items: stretch; }
-.calcfields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; }
+.calcfields { align-items: end; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; }
 .sketch { width: 100%; max-width: 21rem; height: auto; display: block; margin: 1.25rem auto 0; font-family: var(--font); font-size: 15px; font-weight: 650; fill: var(--ink); }
 .big { font-size: 1.35rem; font-weight: 600; line-height: 1.1; margin-bottom: .5rem; }
 .big strong { font-size: clamp(2.8rem, 2rem + 3vw, 4rem); font-weight: 800; letter-spacing: -.04em; }
@@ -128,6 +128,15 @@ textarea { min-height: 8rem; resize: vertical; }
 .mixquote output { display: block; min-height: 1.7rem; margin-top: .6rem; } .mixquote output > span:first-child { font-weight: 700; font-variant-numeric: tabular-nums; } .mixquote .best { background: var(--mint); padding: .15rem .45rem; border-radius: 6px; }
 .fair { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 2rem; } .fair svg { width: 7rem; flex: none; height: auto; } .fair h2 { margin-bottom: .3em; } .fair h2 span { font-size: 1.1rem; font-weight: 500; letter-spacing: 0; } .fair p { margin: 0; }
 .typical { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .typical th, .typical td { text-align: left; padding: .75rem .75rem .75rem 0; border-bottom: 1px solid var(--rule); font-weight: 500; vertical-align: top; } .typical thead th { font-weight: 700; } .typical .small { display: block; }
+.addlist { margin: 1rem 0 .5rem; } .addlist [role="status"] { font-weight: 550; }
+.joblist > section { margin-top: 2.75rem; } .joblist > section > h2 { margin-bottom: .75em; } .joblist > p.small { margin-top: 2.5rem; }
+.jobhead { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 1rem; align-items: end; margin-bottom: 1rem; } .jobhead > :last-child { grid-column: -2; }
+.items { margin-top: 1.25rem; } .edit .t { width: 10.5rem; font-variant-numeric: tabular-nums; white-space: nowrap; } .items .between { margin-top: 1rem; }
+.shops { display: grid; grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; } .shops fieldset { margin: 0; display: grid; gap: .9rem; align-content: start; }
+.shops ul { list-style: none; margin: 0; padding: 0; } .shops li { display: grid; grid-template-columns: minmax(0, 1fr) 7.2rem; gap: .75rem; align-items: center; padding: .55rem 0; border-top: 1px solid var(--rule); } .shops li label { margin: 0; font-weight: 550; line-height: 1.3; overflow-wrap: anywhere; }
+.flag { display: block; text-align: center; font-size: .82rem; font-weight: 600; border-radius: 6px; margin-top: .3rem; padding: .1rem .3rem; background: var(--yard); } .flag.above { background: var(--amber-bg); } .flag.below { background: var(--mint); }
+.addshop { font: inherit; font-weight: 650; color: var(--brick-deep); background: none; border: 2px dashed var(--edge); border-radius: var(--r); min-height: 8rem; padding: 1rem; cursor: pointer; } .addshop:hover { background: var(--blush); }
+.supply { margin-top: 2rem; } .supply h2 { font-size: 1.25rem; margin-bottom: .4em; }
 .near { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; margin-top: 1.75rem; }
 .nearbox input { text-transform: uppercase; font-size: 1.2rem; min-height: 3.4rem; margin-bottom: .5rem; } .nearbox input::placeholder { text-transform: none; }
 .near ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .6rem; }
@@ -208,6 +217,7 @@ mark { background: var(--mint); color: inherit; padding: .1em .35em; border-radi
   .top nav a.small-btn { width: auto; justify-self: start; margin-top: .75rem; }
   .herogrid, .split, .calcgrid, .near { grid-template-columns: minmax(0, 1fr); } .hero h1 { max-width: none; }
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tiles.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tiles.five > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .jobhead { grid-template-columns: minmax(0, 1fr); } .jobhead > :last-child { grid-column: auto; } .edit .t { grid-column: 1 / -1; width: auto; } .edit .t::before { content: "Typically "; color: var(--soft); } .edit .t:has(.none)::before { content: ""; }
   .calc .tiles > :last-child { grid-column: 1 / -1; } .ways { grid-template-columns: minmax(0, 1fr); } .ways svg { max-width: 9rem; } .mixnums { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inline { display: block; } .inline label { margin-bottom: .3rem; } .fair { display: block; } .fair svg { width: 5rem; }
   .typical thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .typical tr { display: block; padding: .75rem 0; border-bottom: 1px solid var(--rule); } .typical th, .typical td { display: block; border: 0; padding: .1rem 0; } .typical .small { display: inline; }
   .steps { grid-template-columns: minmax(0, 1fr); } .near ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .near li > * { height: 100%; }
