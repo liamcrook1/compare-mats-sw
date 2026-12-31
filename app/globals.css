@@ -199,6 +199,7 @@ mark { background: var(--mint); color: inherit; padding: .1em .35em; border-radi
 .price { font-size: 2.2rem; font-weight: 780; line-height: 1.1; margin-bottom: 1rem; }
 .price span { font-size: 1rem; font-weight: 500; }
 
+@media (max-width: 70rem) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 46rem) {
   .menubtn { display: block; }
   .top nav { display: none; flex-basis: 100%; }
