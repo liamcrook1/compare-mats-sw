@@ -6,7 +6,7 @@ import { logOut } from "./actions";
 import { Mark } from "@/components/Logo";
 import { Menu } from "@/components/Menu";
 import { site } from "@/lib/config";
-import { hasAccounts, siteUrl } from "@/lib/env";
+import { hasAccounts, hasAi, siteUrl } from "@/lib/env";
 import { getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <Link className="brand" href="/"><Mark />{site.name}</Link>
           <Menu>
             {user ? <>
-              <Link href="/app">My comparisons</Link>
+              <Link href="/app">{hasAi() ? "My comparisons" : "Home"}</Link>
               <Link href="/prices">Prices</Link>
               <Link href="/list">Job list</Link>
               <Link href="/app/ask">Ask merchants</Link>

@@ -7,7 +7,7 @@ import { NearMe } from "@/components/NearMe";
 import { Picture } from "@/components/Pictures";
 import { PriceGuide } from "@/components/PriceGuide";
 import { discountFor, lessDiscount } from "@/lib/discount";
-import { hasAccounts } from "@/lib/env";
+import { hasAccounts, hasAi } from "@/lib/env";
 import { day, gbp, gbpUnit, per } from "@/lib/format";
 import { guideFor } from "@/lib/guide";
 import { find, myDiscounts, myLists, websiteMerchants, type Found } from "@/lib/prices";
@@ -63,6 +63,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
     {q && <section className="sheet"><h2>Stop ringing round</h2><p>Ask all your usual merchants for price and stock in one message.</p>{user ? <Link className="btn" href={ask}>Ask my merchants</Link> : hasAccounts() ? <Link className="btn" href="/signup">Create a free account to ask</Link> : <p style={{ margin: 0 }}><strong>Coming soon,</strong> with free accounts.</p>}</section>}
     {q && <section style={{ marginTop: "2.5rem" }}><h2>Suppliers near you</h2><NearMe /></section>}
     {merchants.length > 0 && <p className="soft small" style={{ marginTop: "1.5rem" }}>Shop prices from {merchants.map((m) => `${m.merchant} (updated ${day(m.seen_at)})`).join(", ")}.</p>}
-    {q && user && <p style={{ marginTop: "1rem" }}><Link href="/app/new">Price a whole materials list</Link></p>}
+    {q && user && hasAi() && <p style={{ marginTop: "1rem" }}><Link href="/app/new">Price a whole materials list</Link></p>}
   </div>;
 }

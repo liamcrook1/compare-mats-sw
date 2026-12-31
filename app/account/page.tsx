@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { hasAi, hasPayments } from "@/lib/env";
 import { deleteAccount, manageBilling, startPro } from "../actions";
 import { AuthForm } from "@/components/AuthForm";
 import { Submit } from "@/components/Submit";
@@ -17,11 +18,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
     {notice === "payments-off" && <p className="msg warn">Paid plans are not switched on yet.</p>}
     <p>Logged in as <strong>{user.email}</strong></p>
     <section className="plan"><h2>{a.pro ? "Pro plan" : "Free plan"}</h2>
-      <p>{a.comparisonsUsed} of {a.limits.comparisons} comparisons used this month.</p>
+      {hasAi() && <p>{a.comparisonsUsed} of {a.limits.comparisons} comparisons used this month.</p>}
       {a.status === "past_due" && <p className="msg bad">Your last payment failed. Update your card to keep Pro.</p>}
       {a.pro && a.paidUntil && <p>{a.cancels ? "Pro ends" : "Renews"} on {day(a.paidUntil)}.</p>}
       <div className="rowline">
-        {!a.pro && <form action={startPro}><Submit>Upgrade to Pro</Submit></form>}
+        {!a.pro && hasPayments() && <form action={startPro}><Submit>Upgrade to Pro</Submit></form>}
         {a.customerId && a.status && <form action={manageBilling}><Submit className="btn plain">Card, invoices and cancelling</Submit></form>}
       </div></section>
     <p><Link href="/reset">Change your password</Link></p>

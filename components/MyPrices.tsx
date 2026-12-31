@@ -9,7 +9,7 @@ import type { Quote } from "@/lib/types";
 import { FileButton, Num, post, prepare } from "./NewComparison";
 
 type Draft = { file: string; merchant: string; vat: "ex" | "inc" | ""; valid: string } & ({ kind: "sheet"; rows: unknown[][]; header: number; cols: Cols } | { kind: "read"; items: (Item | (Omit<Item, "price"> & { price: number | null }))[] });
-type Props = { lists: SavedList[]; discounts: Discount[]; merchants: string[]; categories: { merchant: string; category: string }[] };
+type Props = { canRead: boolean; lists: SavedList[]; discounts: Discount[]; merchants: string[]; categories: { merchant: string; category: string }[] };
 
 async function readSheet(f: File): Promise<unknown[][]> {
   if (/\.xlsx$/i.test(f.name)) { const { readSheet: read } = await import("read-excel-file/browser"); return (await read(f)) as unknown[][]; }
@@ -17,7 +17,7 @@ async function readSheet(f: File): Promise<unknown[][]> {
   return Papa.parse<string[]>((await f.text()).replace(/^\ufeff/, ""), { skipEmptyLines: true }).data;
 }
 
-export function MyPrices({ lists, discounts, merchants, categories }: Props) {
+export function MyPrices({ canRead, lists, discounts, merchants, categories }: Props) {
   const router = useRouter();
   const [d, setD] = useState<Draft | null>(null);
   const [busy, setBusy] = useState("");
@@ -65,8 +65,8 @@ export function MyPrices({ lists, discounts, merchants, categories }: Props) {
       {lists.length > 0 && <ul className="found">{lists.map((l) => <li key={l.id}><h3>{l.merchant}</h3><div className="offer"><span className="soft">{num(l.items)} {l.items === 1 ? "item" : "items"}, added {day(l.created_at)}{l.valid_until && (l.valid_until < new Date().toISOString().slice(0, 10) ? `. Expired ${day(l.valid_until)}` : `. Valid until ${day(l.valid_until)}`)}</span>
         {asking === l.id ? <span className="rowline"><button className="linkbtn danger" disabled={!!busy} onClick={() => run("Deleting.", () => send(`/api/price-lists/${l.id}`, "DELETE"))}>Delete for good</button><button className="linkbtn" onClick={() => setAsking("")}>Keep it</button></span>
           : <button className="linkbtn danger" onClick={() => setAsking(l.id)}>Delete<span className="sr"> {l.merchant}</span></button>}</div></li>)}</ul>}
-      {!d ? <div className="drop"><h3>Add a price list</h3><p>Use the Excel or CSV file your merchant sent, a PDF or a photo. A spreadsheet is the most accurate, and best for long lists.</p>
-        <FileButton accept=".xlsx,.xls,.csv,.tsv,application/pdf,image/*" onFiles={(f) => open(f[0])}>Choose a price list</FileButton></div>
+      {!d ? <div className="drop"><h3>Add a price list</h3><p>Use the Excel or CSV file your merchant sent, {canRead ? "a PDF or a photo. A spreadsheet is the most accurate, and best for long lists." : "with one item on each row. Reading PDFs and photos is coming soon."}</p>
+        <FileButton accept={canRead ? ".xlsx,.xls,.csv,.tsv,application/pdf,image/*" : ".xlsx,.xls,.csv,.tsv"} onFiles={(f) => open(f[0])}>Choose a price list</FileButton></div>
         : <div className="quote"><div className="rowline between"><h3 style={{ overflowWrap: "anywhere" }}>{d.file}</h3><button className="linkbtn danger" onClick={() => setD(null)}>Cancel</button></div>
           <div className="fields">
             <div><label htmlFor="pm">Merchant</label><input id="pm" list="known" maxLength={60} value={d.merchant} onChange={(e) => setD({ ...d, merchant: e.target.value })} /><datalist id="known">{merchants.map((m) => <option key={m} value={m} />)}</datalist></div>

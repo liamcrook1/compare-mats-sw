@@ -4,7 +4,7 @@ import { useState } from "react";
 import { askMessage, mailLink, type Ask } from "@/lib/message";
 
 type Contact = { id: string; name: string; email: string | null; phone: string | null };
-export function AskMerchants({ initial, items }: { initial: Contact[]; items: string }) {
+export function AskMerchants({ canRead, initial, items }: { canRead: boolean; initial: Contact[]; items: string }) {
   const [contacts, setContacts] = useState(initial);
   const [off, setOff] = useState<string[]>([]);
   const [ask, setAsk] = useState<Ask>({ items, when: "", how: "deliver", postcode: "", name: "" });
@@ -56,6 +56,6 @@ export function AskMerchants({ initial, items }: { initial: Contact[]; items: st
       <div className="rowline">{why ? <button className="btn" disabled>Open in my email</button> : <a className="btn" href={mailLink(chosen.map((c) => c.email!), ask)}>Open in my email</a>}
         <button className="btn plain" disabled={!ask.items.trim()} onClick={() => navigator.clipboard.writeText(askMessage(ask)).then(() => setNote("Copied. Paste it into WhatsApp or a text."), () => setNote("Copying did not work. Select the message and copy it yourself."))}>Copy message</button>
         <span className="soft" role="status">{note || why}</span></div>
-      <p className="soft small" style={{ margin: "1rem 0 0" }}>Merchants cannot see who else you asked. When the prices come back, <Link href="/app/new">add them as quotes</Link> to compare.</p></section>
+      <p className="soft small" style={{ margin: "1rem 0 0" }}>Merchants cannot see who else you asked. When the prices come back, <Link href={canRead ? "/app/new" : "/list"}>add them as quotes</Link> to compare.</p></section>
   </div>;
 }
