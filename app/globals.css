@@ -140,6 +140,7 @@ textarea { min-height: 8rem; resize: vertical; }
 .jobs-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 1.5rem 0 0; } .jobs-tiles a { padding: 1.1rem .4rem .9rem; font-size: 1rem; } .jobs-tiles svg { width: min(100%, 5.5rem); }
 .big-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .big-tiles svg { width: min(100%, 7.5rem); } .big-tiles a { font-size: 1.1rem; padding-block: 1.5rem 1.2rem; }
 .pricehead { display: flex; gap: 1.75rem; align-items: center; margin-bottom: 1.5rem; } .pricehead > svg { width: 9rem; height: auto; flex: none; } .pricehead h1, .pricehead p:last-child { margin-bottom: 0; } .pricehead .big { margin: .75rem 0 .5rem; } .pricehead .big strong { font-size: clamp(1.7rem, 1.2rem + 2vw, 2.6rem); }
+.clientquote h3 { font-size: 1.6rem; margin: .3rem 0 .75rem; } .clientquote .sum > * { font-weight: 750; font-size: 1.2rem; border-bottom: 0; } .clientquote .plainlist { margin-bottom: 1.25rem; }
 .quotecheck p { margin: 1rem 0 0; } .more { margin-top: 3rem; } .page .card h2 { font-size: 1.4rem; }
 .plainlist { padding-left: 1.2rem; margin: 0 0 1.5rem; } .plainlist li { margin-bottom: .3rem; }
 .pricetools { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: .9rem; }
@@ -257,3 +258,4 @@ mark { background: var(--mint); color: inherit; padding: .1em .35em; border-radi
 @media print { .top, .foot, .noprint, .cmp .btns { display: none !important; } body { background: #fff; } .sheet { border: 0; padding: 0; } mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 .fields.cols { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
 .found > li:last-child, .jobs > li:last-child a { border-bottom: 0; }
+@media print { .clientquote { display: none; } .printquote main .wrap > :not(.joblist), .printquote .joblist > :not(:has(.clientquote)) { display: none !important; } .printquote .clientquote { display: block; border: 0; padding: 0; } .printquote .quotegrid { display: block; } .joblist input, .joblist select { border: 0; } }

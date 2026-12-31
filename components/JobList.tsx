@@ -5,6 +5,7 @@ import { gbp, num } from "@/lib/format";
 import { itemText, LIMIT, loadJobs, newId, newJob, newShop, packList, parseList, saveJobs, toComparison, typicalFor, typicalTotal, unpackList, verdict, type Item, type Job, type Saved, type Shop } from "@/lib/joblist";
 import { askMessage } from "@/lib/message";
 import { tidyPostcode } from "@/lib/nearby";
+import { ClientQuote } from "./ClientQuote";
 import { Num } from "./Num";
 import { Sheet } from "./Sheet";
 import { usePostcode } from "./usePostcode";
@@ -88,7 +89,8 @@ export function JobList() {
             <div><label htmlFor={`d${s.id}`}>Delivery (£)</label><Num id={`d${s.id}`} placeholder="0 if free" value={s.delivery} onChange={(delivery) => setShop(s.id, { delivery })} /></div></div>
           <ul>{ready.map((i) => { const g = typicalFor(i), p = s.prices[i.id], v = g && p ? verdict(p, s.vat, g) : null; return <li key={i.id}><label htmlFor={s.id + i.id}>{i.name} <span className="soft small">per {i.unit && i.unit !== "each" ? i.unit : g && g.unit !== "each" ? g.unit : "item"}</span></label><div><Num id={s.id + i.id} placeholder="£" value={p ?? null} onChange={(x) => setShop(s.id, { prices: { ...s.prices, [i.id]: x } })} />{v && <span className={`flag ${v}`}>{said[v]}</span>}</div></li>; })}</ul></fieldset>)}
           {job.shops.length < LIMIT.shops && <button type="button" className="addshop" onClick={() => update({ shops: [...job.shops, ...(job.shops.length ? [newShop()] : [newShop(), newShop()])] })}>{job.shops.length ? "Add another merchant" : "Add the prices you were given"}</button>}</div>
-        {data ? <><Sheet data={data} /><div className="rowline noprint" style={{ marginTop: "1rem" }}><button type="button" className="btn plain" onClick={() => print()}>Print or save as PDF</button></div></> : job.shops.length > 0 && <p className="soft">Add prices from two merchants to compare them.</p>}</section></>}
+        {data ? <><Sheet data={data} /><div className="rowline noprint" style={{ marginTop: "1rem" }}><button type="button" className="btn plain" onClick={() => print()}>Print or save as PDF</button></div></> : job.shops.length > 0 && <p className="soft">Add prices from two merchants to compare them.</p>}</section>
+      <ClientQuote key={job.id} job={job} onChange={(client) => update({ client })} /></>}
     <p className="soft small noprint">Your lists and prices stay on this device. We cannot see them. Clearing your browser removes them. {num(all.jobs.length)} of {LIMIT.jobs} lists used.</p>
   </div>;
 }

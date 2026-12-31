@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${site.name}: work out, find and compare building materials`, template: `%s | ${site.name}` },
   description: "Work out how much you need and what it should cost, check UK stores, find suppliers near you and compare merchant quotes line by line.",
+  applicationName: site.name,
+  alternates: { canonical: "./" },
   openGraph: { siteName: site.name, type: "website", locale: "en_GB" },
 };
 export const viewport: Viewport = { themeColor: "#ffffff" };

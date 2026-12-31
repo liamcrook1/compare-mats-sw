@@ -1,10 +1,11 @@
 import { VAT_RATE } from "./compare";
 import { guide, guidesFor, type Guide } from "./guide";
+import type { Client } from "./clientquote";
 import type { ComparisonData, Quote } from "./types";
 
 export type Item = { id: string; name: string; qty: number | null; unit: string; /** Set when we know exactly which guide price applies. */ g?: string };
 export type Shop = { id: string; name: string; vat: "ex" | "inc"; delivery: number | null; prices: Record<string, number | null> };
-export type Job = { id: string; title: string; items: Item[]; shops: Shop[] };
+export type Job = { id: string; title: string; items: Item[]; shops: Shop[]; client?: Client };
 export const LIMIT = { items: 60, shops: 5, jobs: 20 };
 export const newId = () => Math.random().toString(36).slice(2, 10);
 export const newJob = (title = ""): Job => ({ id: newId(), title, items: [], shops: [] });

@@ -5,7 +5,7 @@ import { MiniCompare } from "@/components/MiniCompare";
 import { NearMe } from "@/components/NearMe";
 import { Picture, StepArt, Yard } from "@/components/Pictures";
 import { site } from "@/lib/config";
-import { hasAccounts } from "@/lib/env";
+import { hasAccounts, siteUrl } from "@/lib/env";
 import { templates } from "@/lib/templates";
 import { websiteMerchants } from "@/lib/prices";
 
@@ -14,7 +14,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
   await connection();
   const open = hasAccounts();
   const priced = open && (await websiteMerchants().catch(() => [])).length > 0;
+  // Tells search engines the name to show for the site.
+  const about = { "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: ["CompareMats", "comparemats.co.uk"], url: `${siteUrl()}/` };
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about).replace(/</g, "\\u003c") }} />
     <section className="hero"><div className="wrap herogrid"><div>
       {notice === "deleted" && <p className="msg">Your account and saved comparisons have been deleted.</p>}
       <h1>Know what to buy and where to buy it</h1>
@@ -32,7 +35,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
 
     <section className="section"><div className="wrap split"><div>
       <h2>Price the whole job</h2>
-      <p className="lead">Paste your list, send it to your merchants, and see who is cheapest on every line. VAT and delivery sorted.</p>
+      <p className="lead">Paste your list, send it to your merchants, and see who is cheapest on every line. Then turn it into a quote for your customer.</p>
       <p className="rowline"><Link className="btn" href="/list">Start a job list</Link><span className="soft">Free, no sign-up</span></p>
       <p className="soft">{open ? <>Got quotes as PDFs or photos? <Link href="/signup">Join free</Link> and we read them for you.</> : <>Coming soon: upload quotes as PDFs or photos and we read them for you.</>}</p>
       </div><div className="card"><MiniCompare /><p className="soft small" style={{ margin: ".75rem 0 0" }}>Made-up prices, to show the idea.</p></div></div>
