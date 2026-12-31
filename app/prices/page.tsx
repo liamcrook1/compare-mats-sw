@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { VAT_RATE } from "@/lib/compare";
+import { discountFor, lessDiscount } from "@/lib/discount";
+import { hasAccounts } from "@/lib/env";
+import { day, gbpUnit, per } from "@/lib/format";
+import { find, myDiscounts, myLists, websiteMerchants, type Found } from "@/lib/prices";
+import { storeLinks } from "@/lib/stores";
+import { getUser } from "@/lib/supabase/server";
+export const metadata: Metadata = { title: "Find a material" };
+
+type Offer = Found & { merchant: string; mine: number | null };
+type Params = { q?: string | string[]; vat?: string; stock?: string };
+export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  const params = await searchParams;
+  const q = (typeof params.q === "string" ? params.q : "").trim().slice(0, 100);
+  const user = await getUser();
+  // The public shops with VAT; people with accounts mostly price without it.
+  const inc = params.vat ? params.vat === "inc" : !user;
+  const stockOnly = params.stock === "in";
+  const show = (n: number) => gbpUnit(inc ? n * (1 + VAT_RATE) : n);
+  const link = (p: { vat?: string; stock?: string }) => `/prices?${new URLSearchParams({ q, vat: inc ? "inc" : "ex", ...(stockOnly ? { stock: "in" } : {}), ...p })}`;
+
+  const merchants = hasAccounts() ? await websiteMerchants() : [];
+  const [lists, discounts] = user ? await Promise.all([myLists(user.id), myDiscounts(user.id)]) : [[], []];
+  const found: Offer[] = q ? (await Promise.all(merchants.map(async (m) => (await find([q], { merchant: m.merchant }, 12)).map((f) => {
+    const d = discountFor(discounts, m.merchant, f.category);
+    return { ...f, merchant: m.merchant, mine: d ? lessDiscount(f.price, d) : null };
+  })))).flat() : [];
+  const web = stockOnly ? found.filter((o) => o.in_stock) : found;
+  const trade = q ? (await Promise.all(lists.map(async (l) => (await find([q], { list: l.id }, 8)).map((f) => ({ ...f, merchant: l.merchant }))))).flat() : [];
+  // The same barcode at two merchants is the same product, so show those together.
+  const groups = new Map<string, Offer[]>();
+  for (const o of web) { const k = o.ean ?? `${o.merchant}/${o.ref}`; groups.set(k, [...(groups.get(k) ?? []), o]); }
+  const cost = (o: Offer) => o.mine ?? o.price;
+  const ask = `/app/ask?${new URLSearchParams({ q })}`;
+
+  return <div className="wrap page">
+    <h1>Find a material</h1>
+    <form className="search" role="search"><label className="sr" htmlFor="q">What do you need?</label><input id="q" name="q" type="search" maxLength={100} defaultValue={q} placeholder="Red facing bricks" required />{params.vat && <input type="hidden" name="vat" value={inc ? "inc" : "ex"} />}<button className="btn">Find it</button></form>
+    {!q && <p>Type the product and a size, such as “cement 25kg” or “12.5mm plasterboard”.</p>}
+    {q && (found.length > 0 || trade.length > 0) && <p className="toggles"><span>Prices {inc ? "include" : "exclude"} VAT. <Link href={link({ vat: inc ? "ex" : "inc" })}>{inc ? "Show without VAT" : "Show with VAT"}</Link></span>
+      {found.some((o) => o.in_stock !== null) && <Link href={stockOnly ? link({ stock: "" }) : link({ stock: "in" })}>{stockOnly ? "Show everything" : "Only show items in stock online"}</Link>}</p>}
+    {trade.length > 0 && <section><h2>Your trade prices</h2><ul className="found">{trade.sort((a, b) => a.price - b.price).map((f) => <li key={f.ref}><h3>{f.name}</h3><div className="offer"><span>{f.merchant}</span><span><strong>{show(f.price)}</strong> {per(f.unit)}</span></div></li>)}</ul></section>}
+    {web.length > 0 && <section><h2>Shop prices</h2><p className="soft small">Delivery is not included, and prices may have changed since they were updated.{discounts.length > 0 && " Prices with your discount are estimates."} We may earn a commission if you buy through these links.</p>
+      <ul className="found">{[...groups.entries()].map(([k, os]) => <li key={k}><h3>{os[0].name}</h3>{os.sort((a, b) => cost(a) - cost(b)).map((o, i) => <div className="offer" key={o.merchant + o.ref}>
+        <span><a href={o.url} rel="sponsored nofollow noopener" target="_blank">View at {o.merchant}</a>{o.in_stock !== null && <span className={o.in_stock ? "soft small" : "none small"}> {o.in_stock ? "In stock online" : "Out of stock online"}</span>}</span>
+        <span>{o.mine !== null && <span className="soft">{show(o.price)} before your discount </span>}{os.length > 1 && i === 0 ? <mark><strong>{show(cost(o))}</strong></mark> : <strong>{show(cost(o))}</strong>}</span></div>)}</li>)}</ul></section>}
+    {q && merchants.length > 0 && !web.length && <p>{stockOnly ? "Nothing is showing as in stock online." : `No shop prices found for “${q}”. Try fewer words, such as the product and one size.`}</p>}
+    {q && <section><h2>{found.length ? "Check these stores too" : `Search each store for “${q}”`}</h2><p>We do not have prices from these stores yet. Each link opens their own search in a new tab, where you can check price and local stock.</p>
+      <ul className="links">{storeLinks(q, merchants.map((m) => m.merchant)).map((s) => <li key={s.name}><a className="btn plain" href={s.url} target="_blank" rel="nofollow noopener">{s.name}</a></li>)}</ul></section>}
+    {q && <section className="sheet"><h2>Need it from a local branch?</h2><p>Ask all your usual merchants for price and stock in one message, instead of ringing round.</p>{user ? <Link className="btn" href={ask}>Ask my merchants</Link> : <Link className="btn" href="/signup">Create a free account to ask</Link>}</section>}
+    {merchants.length > 0 && <p className="soft small" style={{ marginTop: "1.5rem" }}>Shop prices from {merchants.map((m) => `${m.merchant} (updated ${day(m.seen_at)})`).join(", ")}.</p>}
+    {q && user && <p style={{ marginTop: "1rem" }}><Link href="/app/new">Price a whole materials list</Link></p>}
+  </div>;
+}

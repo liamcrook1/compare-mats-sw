@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { deleteAccount, manageBilling, startPro } from "../actions";
+import { AuthForm } from "@/components/AuthForm";
+import { Submit } from "@/components/Submit";
+import { getAccount } from "@/lib/account";
+import { day } from "@/lib/format";
+import { requireUser } from "@/lib/supabase/server";
+export const metadata: Metadata = { title: "Account" };
+export default async function Page({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  const user = await requireUser();
+  const a = await getAccount(user.id);
+  const { notice } = await searchParams;
+  return <div className="prose page stack">
+    <h1>Account</h1>
+    {notice === "paid" && <p className="msg">{a.pro ? "Payment received. You are on Pro." : "Payment received. Your plan updates in a few seconds, so refresh this page shortly."}</p>}
+    {notice === "payments-off" && <p className="msg warn">Paid plans are not switched on yet.</p>}
+    <p>Logged in as <strong>{user.email}</strong></p>
+    <section className="plan"><h2>{a.pro ? "Pro plan" : "Free plan"}</h2>
+      <p>{a.comparisonsUsed} of {a.limits.comparisons} comparisons used this month.</p>
+      {a.status === "past_due" && <p className="msg bad">Your last payment failed. Update your card to keep Pro.</p>}
+      {a.pro && a.paidUntil && <p>{a.cancels ? "Pro ends" : "Renews"} on {day(a.paidUntil)}.</p>}
+      <div className="rowline">
+        {!a.pro && <form action={startPro}><Submit>Upgrade to Pro</Submit></form>}
+        {a.customerId && a.status && <form action={manageBilling}><Submit className="btn plain">Card, invoices and cancelling</Submit></form>}
+      </div></section>
+    <p><Link href="/reset">Change your password</Link></p>
+    <section><h2>Delete your account</h2><p>This removes your login and every saved comparison, and stops any subscription straight away. It cannot be undone.</p><AuthForm action={deleteAccount} button="Delete my account" danger /></section>
+  </div>;
+}

@@ -1,83 +1,43 @@
-import Navbar from "@/components/Navbar";
-export default function Home() {
-  return (
-    <main className="min-h-screen bg-gray-100">
-  <Navbar />
-  
-      {/* Hero */}
-      <section className="bg-green-700 text-white">
-        <div className="max-w-6xl mx-auto px-6 py-24">
+import Link from "next/link";
+import { connection } from "next/server";
+import { Sheet } from "@/components/Sheet";
+import { site } from "@/lib/config";
+import { hasAccounts } from "@/lib/env";
+import { example } from "@/lib/example";
+import { websiteMerchants } from "@/lib/prices";
 
-          <h1 className="text-6xl font-bold">
-            Compare Mats SW
-          </h1>
-
-          <p className="text-xl mt-6 max-w-2xl">
-            Compare building material prices across the South West in minutes.
-            Upload your materials list and we'll help you find the best deal.
-          </p>
-
-          <div className="mt-10 flex gap-4">
-            <button className="bg-white text-green-700 px-8 py-4 rounded-xl font-bold hover:bg-gray-200">
-              Compare My Materials
-            </button>
-
-            <button className="border border-white px-8 py-4 rounded-xl hover:bg-white hover:text-green-700">
-              Learn More
-            </button>
-          </div>
-
-        </div>
-      </section>
-
-      {/* Features */}
-
-      <section className="py-20">
-
-        <div className="max-w-6xl mx-auto px-6">
-
-          <h2 className="text-4xl font-bold text-center">
-            Why Builders Choose Compare Mats SW
-          </h2>
-
-          <div className="grid md:grid-cols-3 gap-8 mt-12">
-
-            <div className="bg-white rounded-xl shadow-lg p-8">
-              <h3 className="text-2xl font-bold">
-                📄 Upload Quotes
-              </h3>
-
-              <p className="mt-4 text-gray-600">
-                Upload PDFs, photos or simply paste your material list.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-lg p-8">
-              <h3 className="text-2xl font-bold">
-                💷 Compare Prices
-              </h3>
-
-              <p className="mt-4 text-gray-600">
-                Compare prices from Bradfords, CRS, MKM, Travis Perkins and more.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-lg p-8">
-              <h3 className="text-2xl font-bold">
-                🤖 AI Powered
-              </h3>
-
-              <p className="mt-4 text-gray-600">
-                Let AI read your quote and find the best value supplier.
-              </p>
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-    </main>
-  );
+export default async function Home({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  const { notice } = await searchParams;
+  // Only promise "cheapest" once at least one store's prices are connected.
+  await connection();
+  const priced = hasAccounts() && (await websiteMerchants().catch(() => [])).length > 0;
+  return <>
+    <section className="hero"><div className="wrap">
+      {notice === "deleted" && <p className="msg" style={{ color: "var(--ink)" }}>Your account and saved comparisons have been deleted.</p>}
+      <h1>{priced ? "Find where your materials are cheapest" : "Compare building materials in one place"}</h1>
+      <p>Search for one item, or compare whole quotes line by line.</p>
+      <form className="search" action="/prices" role="search"><label className="sr" htmlFor="q">What do you need?</label><input id="q" name="q" type="search" maxLength={100} placeholder="Red facing bricks" required /><button className="btn marker">Find it</button></form>
+      <p style={{ margin: 0 }}><Link href="/app/new">Got quotes already? Compare them</Link></p>
+    </div></section>
+    <div className="wrap demo"><h2 className="sr">Example of a quote comparison</h2><Sheet data={example} /><p className="soft small" style={{ marginTop: ".6rem" }}>An example with made-up prices.</p></div>
+    <section className="section"><div className="wrap">
+      <h2>From a pile of quotes to an order</h2>
+      <ol className="steps">
+        <li><h3>Add your quotes</h3><p>Upload PDFs, take photos of paper quotes, or paste the text from an email. Up to {site.maxQuotes} merchants at a time.</p></li>
+        <li><h3>Check what was read</h3><p>Every line is laid out for you to look over and correct before anything is compared.</p></li>
+        <li><h3>Order from the right place</h3><p>See the cheapest merchant overall, and whether splitting the order beats the extra delivery.</p></li>
+      </ol>
+    </div></section>
+    <section className="section white"><div className="wrap">
+      <h2>The things that make quotes hard to compare</h2>
+      <ul className="checks">
+        <li><strong>VAT.</strong> If one quote includes VAT and another does not, both are put on the same footing.</li>
+        <li><strong>Units.</strong> Boards by the sheet are compared with boards by the square metre.</li>
+        <li><strong>Missing items.</strong> Paste your materials list and see what a merchant left off.</li>
+        <li><strong>Trade terms.</strong> Save your own price lists and discounts, and compare on what you actually pay.</li>
+        <li><strong>Delivery.</strong> Charges count towards the totals once every quote states one.</li>
+      </ul>
+      <Link className="btn" href="/signup">Create a free account</Link>
+    </div></section>
+  </>;
 }
