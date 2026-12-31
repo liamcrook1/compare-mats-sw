@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { gbp, num } from "@/lib/format";
-import { itemText, LIMIT, loadJobs, newId, newJob, newShop, packList, parseList, saveJobs, toComparison, typicalFor, typicalTotal, unpackList, verdict, type Item, type Job, type Saved, type Shop } from "@/lib/joblist";
+import { itemText, LIMIT, loadJobs, newId, newJob, newShop, packList, parseList, saveJobs, toComparison, typicalCost, typicalFor, typicalTotal, unpackList, verdict, type Item, type Job, type Saved, type Shop } from "@/lib/joblist";
 import { askMessage } from "@/lib/message";
 import { tidyPostcode } from "@/lib/nearby";
 import { ClientQuote } from "./ClientQuote";
@@ -59,11 +59,11 @@ export function JobList() {
     <section><h2>1. What do you need?</h2>
       <form className="card noprint" onSubmit={(e) => { e.preventDefault(); add(text); }}><label htmlFor="jl">Type or paste your list, one item a line</label><textarea id="jl" rows={4} maxLength={6000} placeholder={SAMPLE} value={text} onChange={(e) => setText(e.target.value)} />
         <div className="rowline" style={{ marginTop: ".9rem" }}><button className="btn">Add to list</button>{!job.items.length && <button type="button" className="btn plain" onClick={() => add(SAMPLE)}>Try an example</button>}{!job.items.length && <span>or <Link href="/jobs">start from a common job</Link></span>}</div></form>
-      {job.items.length > 0 && <div className="card items"><table className="edit"><thead><tr><th>Item</th><th className="n">Quantity</th><th className="u">Unit</th><th className="t">Typical cost</th><th className="x"><span className="sr">Remove</span></th></tr></thead><tbody>{job.items.map((i, n) => { const g = typicalFor(i); return <tr key={i.id} className={i.qty ? undefined : "odd"}>
+      {job.items.length > 0 && <div className="card items"><table className="edit"><thead><tr><th>Item</th><th className="n">Quantity</th><th className="u">Unit</th><th className="t">Typical cost</th><th className="x"><span className="sr">Remove</span></th></tr></thead><tbody>{job.items.map((i, n) => { const g = typicalFor(i), c = typicalCost(i); return <tr key={i.id} className={i.qty ? undefined : "odd"}>
         <td><input aria-label={`Item ${n + 1}`} maxLength={200} value={i.name} onChange={(e) => setItem(i.id, { name: e.target.value, g: undefined })} /></td>
         <td className="n" data-label="Quantity"><Num label={`Quantity ${n + 1}`} value={i.qty} onChange={(qty) => setItem(i.id, { qty })} /></td>
         <td className="u" data-label="Unit"><input aria-label={`Unit ${n + 1}`} maxLength={20} placeholder={g?.unit ?? "each"} value={i.unit} onChange={(e) => setItem(i.id, { unit: e.target.value })} /></td>
-        <td className="t" data-label="Typical cost">{g && i.qty ? <span title={g.name}>{whole(g.low * i.qty)} to {whole(g.high * i.qty)}</span> : <span className="none">{i.qty ? "No guide yet" : "Add a quantity"}</span>}</td>
+        <td className="t" data-label="Typical cost">{c ? <span title={g?.name}>{whole(c.low)} to {whole(c.high)}</span> : <span className="none">{i.qty ? "No guide yet" : "Add a quantity"}</span>}</td>
         <td className="x"><button type="button" className="xbtn" aria-label={`Remove ${i.name || `item ${n + 1}`}`} onClick={() => update({ items: job.items.filter((x) => x.id !== i.id) })}>×</button></td></tr>; })}</tbody></table>
         <div className="rowline between"><button type="button" className="linkbtn noprint" disabled={job.items.length >= LIMIT.items} onClick={() => update({ items: [...job.items, { id: newId(), name: "", qty: null, unit: "" }] })}>Add a line</button>
           {total.count > 0 && <p className="range" style={{ margin: 0 }}>Typically {whole(total.low)} to {whole(total.high)} <span className="soft small">for {total.count === ready.length ? "everything" : `${total.count} of ${ready.length} items`}</span></p>}</div>

@@ -1,4 +1,5 @@
 import { VAT_RATE } from "./compare";
+import { suits, typical as concreteCost } from "./concrete";
 import { guide, guidesFor, type Guide } from "./guide";
 import type { Client } from "./clientquote";
 import type { ComparisonData, Quote } from "./types";
@@ -43,9 +44,19 @@ export function typicalFor(i: Item): Guide | null {
   const known = i.g ? guide(i.g) : null;
   return known ? (fits(known) ? known : null) : guidesFor(i.name).find(fits) ?? null;
 }
+/** What an item typically costs in all. Concrete by the m³ uses the ready-mix figures, or mixing your own for a small amount. */
+export function typicalCost(i: Item): { low: number; high: number } | null {
+  if (!i.qty) return null;
+  if (["m³", "m3"].includes(i.unit.trim().toLowerCase()) && /\bconcrete\b/i.test(i.name)) {
+    const c = concreteCost(i.qty < 1 ? "own" : suits(i.qty), i.qty, "none");
+    return c && { low: c[0], high: c[1] };
+  }
+  const g = typicalFor(i);
+  return g && { low: g.low * i.qty, high: g.high * i.qty };
+}
 export function typicalTotal(items: Item[]) {
   let low = 0, high = 0, count = 0;
-  for (const i of items) { const g = i.qty ? typicalFor(i) : null; if (g) { low += g.low * i.qty!; high += g.high * i.qty!; count++; } }
+  for (const i of items) { const c = typicalCost(i); if (c) { low += c.low; high += c.high; count++; } }
   return { low, high, count };
 }
 /** Where a price sits against the typical range. Where the guide does not say if VAT is included, only a clear miss is called. */
@@ -89,8 +100,11 @@ export function loadJobs(): Saved {
 /** False when the browser will not keep it, such as in some private windows. */
 export function saveJobs(s: Saved): boolean { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
 /** Starts a new list from a ready-made job and opens it. */
-export function addJob(title: string, items: Omit<Item, "id">[]): boolean {
-  const s = loadJobs(), j = { ...newJob(title), items: items.map((i) => ({ ...i, id: newId() })) };
+export function addJob(title: string, lines: (Omit<Item, "id"> & { mine?: number | null })[]): boolean {
+  const s = loadJobs(), j: Job = { ...newJob(title) }, prices: Shop["prices"] = {};
+  // Prices the person typed in become the first set of prices on the list. They were asked for with VAT.
+  for (const { mine, ...i } of lines) { const id = newId(); j.items.push({ ...i, id }); if (mine) prices[id] = mine; }
+  if (Object.keys(prices).length) j.shops = [{ ...newShop(), name: "My prices", vat: "inc", prices }, newShop()];
   return saveJobs({ open: j.id, jobs: [j, ...s.jobs.filter((x) => x.items.length || x.title)].slice(0, LIMIT.jobs) });
 }
 /** Adds one item to whichever list is open. */

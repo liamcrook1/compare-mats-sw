@@ -4,9 +4,9 @@
  * Where a source printed a price without VAT, 20% has been added and `vat` is "inc".
  */
 export type Source = { name: string; url: string; checked: string };
-export type PictureKind = "bricks" | "blocks" | "plasterboard" | "insulation" | "paving" | "concrete" | "sand" | "subbase" | "gravel" | "paint" | "timber" | "roof" | "pipe" | "cable" | "tile" | "fence" | "fixing" | "lawn";
+export type PictureKind = "bricks" | "blocks" | "plasterboard" | "insulation" | "paving" | "concrete" | "sand" | "subbase" | "gravel" | "paint" | "timber" | "roof" | "pipe" | "cable" | "tile" | "fence" | "fixing" | "lawn" | "skip";
 export type Guide = { id: string; trade: Trade; name: string; kind: PictureKind; unit: string; low: number; high: number; vat: "inc" | "unstated"; sources: Source[]; note?: string; words: string[][]; not?: string[] };
-export const trades = ["Bricks and blocks", "Cement, sand and ground", "Timber and boards", "Roofing", "Plaster and plasterboard", "Insulation", "Drainage and plumbing", "Electrical", "Tiling and flooring", "Garden and paving", "Paint and fixings"] as const;
+export const trades = ["Bricks and blocks", "Cement, sand and ground", "Timber and boards", "Roofing", "Plaster and plasterboard", "Insulation", "Drainage and plumbing", "Electrical", "Tiling and flooring", "Garden and paving", "Paint and fixings", "Skips"] as const;
 export type Trade = (typeof trades)[number];
 
 const s = (name: string, url: string, checked: string): Source => ({ name, url: `https://${url}`, checked });
@@ -31,6 +31,13 @@ const S = {
   tile: s("Tiling Advice", "www.tilingadvice.co.uk/blog/post/cost-of-tiles/", "2026"), adhesive: s("Trade Calculator", "tradecalculator.co.uk/kitchen-bathroom/bathroom-tiling-cost-calculator/", "November 2026"), grout: s("HomeCalc", "www.homecalc.uk/tile-calculator", "2026"), laminate: s("Checkatrade", "www.checkatrade.com/blog/cost-guides/laminate-flooring-fitting-cost/", "2026"),
   paving: s("ConstructionMath", "constructionmath.co.uk/block-paving-calculator/", "2026"), penguin: s("Pricing Penguin", "www.pricingpenguin.co.uk/trade-advice/landscaping-pricing-guide", "2026"), skirting: s("Pricing Penguin", "www.pricingpenguin.co.uk/cost-guides/skirting", "2026"),
   lewis: s("Lewis Turf and Fencing", "www.lewisturfandfencing.co.uk/price-list.html", "October 2026"), camb: s("Cambridge fencing price list", "cambridgemarketing-development.co.uk/fencing-prices/", "2026"), hcf: s("Home Country Fencing", "homecountryfencing.com/guides/fence-costs-uk/", "2026"),
+  dpmA: s("Roofing Outlet", "www.roofingoutlet.co.uk/products/dpm-damp-proof-membrane-1200g-25m-x-4m-roll", "December 2026"), dpmB: s("Frank Key", "www.frank-key.co.uk/damp-proof-membrane-roll-1200-gauge-25m-x-4m", "December 2026"),
+  skipL: s("Less", "less.co.uk/blog/research/skip-hire-prices-2026", "October 2026"), skipT: s("Trade Calculator", "tradecalculator.co.uk/estimating-business/skip-hire-cost-calculator/", "November 2026"),
+  joint: s("HomeCalc", "www.homecalc.uk/patio-calculator", "2026"), scrimA: s("Builders Hardware Direct", "buildershardwaredirect.co.uk/blogs/news/is-skimming-cheaper-than-plastering", "November 2026"), scrimB: s("LSD", "www.build.lsd.co.uk/building/plastering-scrim", "December 2026"),
+  loftboard: s("UK Handyman Directory", "ukhandyman.directory/guides/loft-boarding-cost-uk/", "2026"), loftleg: s("BuildWiz", "www.buildwiz.uk/knowledge/materials/insulation/loft-leg", "2026"),
+  ridge: s("QuoteCraft", "www.quotecraft.co/blog/new-roof-cost-2026-complete-uk-pricing-guide", "2026"), dryA: s("Shire Building Supplies", "www.shirebs.co.uk/collections/roofing-materials", "December 2026"), dryB: s("FoamFix", "foamfixuk.co.uk/dry-ridge-system/", "October 2026"), verge: s("Squote", "squote.app/knowledge/costs/dry-verge-installation-pricing-guide", "2026"),
+  hangA: s("Bridport Building Supplies", "bridportbuildingsupplies.co.uk/ProductCategory/Joist-Hangers~348", "December 2026"), hangB: s("Robert Price", "www.robert-price.co.uk/shop/product-category/building-materials/fixings-building-materials/joist-hangers-frame-ties/", "December 2026"),
+  gateA: s("Fencing Essentials", "www.fencingessentials.co.uk/wooden-garden-gates", "December 2026"), gateB: s("Wickes", "www.wickes.co.uk/Products/Garden+Outdoor-Landscaping/Gates+Metal-Railings/Wooden-Gates/c/1000737", "December 2026"), nff: s("New Forest Fencing", "www.newforestfencing.co.uk/wp-content/uploads/2026/02/NFF002%E2%80%93-Catalogue-2026-A5_LR_Single_pages.pdf", "2026"),
   mix: s("GardenCalc", "www.gardencalc.uk/concrete-mix-ratios", "October 2026"), fls: s("Fencing and Landscape Supplies", "www.fencingandlandscapesupplies.co.uk/blog/how-much-does-a-new-fence-cost-uk/", "October 2026"),
 };
 
@@ -54,6 +61,7 @@ export const guides: Guide[] = [
   { id: "mot", trade: "Cement, sand and ground", name: "MOT Type 1, bulk bag", kind: "subbase", unit: "bulk bag", low: 44, high: 80, vat: "inc", sources: [S.agg], words: [["mot", "subbase", "hardcore"]] },
   { id: "gravel", trade: "Cement, sand and ground", name: "10mm gravel, bulk bag", kind: "gravel", unit: "bulk bag", low: 70, high: 90, vat: "unstated", sources: [S.agg], note: "Decorative stone costs more.", words: [["gravel", "shingle", "pea"]], not: ["board", "boards"] },
   { id: "postmix", trade: "Cement, sand and ground", name: "Post mix concrete, 20kg", kind: "concrete", unit: "bag", low: 6.3, high: 7.5, vat: "unstated", sources: [S.fls, S.mix], words: [["postcrete", "postmix", "postfix"]] },
+  { id: "dpm", trade: "Cement, sand and ground", name: "Damp-proof membrane, 1200 gauge, 4 x 25m", kind: "roof", unit: "roll", low: 46, high: 60.46, vat: "inc", sources: [S.dpmA, S.dpmB], words: [["dpm", "damp"], ["membrane", "dpm", "roll"]], not: ["course", "dpc"] },
 
   { id: "timber", trade: "Timber and boards", name: "C16 timber, 47 x 100mm", kind: "timber", unit: "metre", low: 3, high: 5, vat: "inc", sources: [S.expert], words: [["timber", "c16", "c24", "joist", "joists", "4x2", "47x100"]], not: ["150", "150mm", "47x150", "6x2", "200", "200mm", "47x200", "8x2", "225", "47x225", "9x2", "50", "47x50", "75", "47x75"] },
   { id: "timber150", trade: "Timber and boards", name: "C24 treated timber, 47 x 150mm", kind: "timber", unit: "metre", low: 3.58, high: 3.96, vat: "inc", sources: [S.mm, S.lbc], words: [["timber", "c16", "c24", "joist", "joists", "6x2", "47x150"], ["150", "150mm", "47x150", "6x2"]] },
@@ -64,12 +72,17 @@ export const guides: Guide[] = [
   { id: "mdf", trade: "Timber and boards", name: "MDF, 18mm, 2440 x 1220mm", kind: "timber", unit: "sheet", low: 21.6, high: 29.99, vat: "inc", sources: [S.homi, S.lbc], words: [["mdf"]], not: ["skirting", "architrave", "6mm", "9mm", "12mm"] },
   { id: "chipfloor", trade: "Timber and boards", name: "Chipboard flooring, 22mm, 2400 x 600mm", kind: "timber", unit: "sheet", low: 16.8, high: 21.6, vat: "inc", sources: [S.homi], words: [["chipboard"]] },
   { id: "skirting", trade: "Timber and boards", name: "MDF skirting board", kind: "timber", unit: "metre", low: 3.5, high: 8, vat: "unstated", sources: [S.skirting], words: [["skirting"]] },
+  { id: "loftboard", trade: "Timber and boards", name: "Loft boards, 18mm chipboard", kind: "timber", unit: "m²", low: 6, high: 14, vat: "unstated", sources: [S.loftboard], words: [["loft"], ["board", "boards", "boarding"]] },
+  { id: "hanger", trade: "Timber and boards", name: "Joist hanger, timber to timber, 47mm", kind: "fixing", unit: "each", low: 0.96, high: 2.82, vat: "inc", sources: [S.hangA, S.hangB], words: [["hanger", "hangers"]], not: ["masonry"] },
 
   { id: "rooftile", trade: "Roofing", name: "Concrete interlocking roof tiles", kind: "roof", unit: "tile", low: 0.6, high: 1.2, vat: "unstated", sources: [S.roof], words: [["roof", "roofing", "interlocking"], ["tile", "tiles"]] },
   { id: "plaintile", trade: "Roofing", name: "Concrete plain roof tiles", kind: "roof", unit: "tile", low: 0.5, high: 0.9, vat: "unstated", sources: [S.roof], words: [["plain"], ["roof", "concrete"], ["tile", "tiles"]] },
   { id: "slate", trade: "Roofing", name: "Natural roof slates", kind: "roof", unit: "slate", low: 1.5, high: 4, vat: "unstated", sources: [S.roof], note: "Welsh slate sits at the top of the range or above.", words: [["slate", "slates"]], not: ["paving", "chippings", "tile"] },
   { id: "membrane", trade: "Roofing", name: "Breathable roof membrane, 50m roll", kind: "roof", unit: "roll", low: 50, high: 100, vat: "unstated", sources: [S.roof, S.membrane], words: [["membrane", "underlay"], ["breathable", "roof", "roofing"]] },
   { id: "batten", trade: "Roofing", name: "Roof batten, 25 x 38mm, 4.8m", kind: "roof", unit: "length", low: 2, high: 4, vat: "unstated", sources: [S.pbc], words: [["batten", "battens"]] },
+  { id: "ridge", trade: "Roofing", name: "Concrete ridge tiles", kind: "roof", unit: "tile", low: 3, high: 6, vat: "unstated", sources: [S.ridge], words: [["ridge"], ["tile", "tiles"]], not: ["clay", "kit"] },
+  { id: "dryridge", trade: "Roofing", name: "Dry ridge kit, 6m", kind: "roof", unit: "kit", low: 29.99, high: 66, vat: "unstated", sources: [S.dryA, S.dryB], words: [["ridge"], ["kit", "dry"], ["dry", "kit"]] },
+  { id: "verge", trade: "Roofing", name: "Dry verge units", kind: "roof", unit: "each", low: 3, high: 6, vat: "unstated", sources: [S.verge], words: [["verge"]] },
 
   { id: "board", trade: "Plaster and plasterboard", name: "Plasterboard, 12.5mm, 2400 x 1200mm", kind: "plasterboard", unit: "sheet", low: 10, high: 15, vat: "inc", sources: [S.estimedes], words: [board], not: ["screws", "adhesive"] },
   { id: "smallboard", trade: "Plaster and plasterboard", name: "Plasterboard, 12.5mm, 1800 x 900mm", kind: "plasterboard", unit: "sheet", low: 8.5, high: 10, vat: "unstated", sources: [S.mitcham], words: [board, ["1800", "1800x900", "900"]] },
@@ -78,13 +91,15 @@ export const guides: Guide[] = [
   { id: "soundboard", trade: "Plaster and plasterboard", name: "Acoustic plasterboard, 12.5mm, 2400 x 1200mm", kind: "plasterboard", unit: "sheet", low: 23.09, high: 27.41, vat: "inc", sources: [S.boards], words: [board, ["acoustic", "sound", "soundbloc"]] },
   { id: "plaster", trade: "Plaster and plasterboard", name: "Multi-finish plaster, 25kg", kind: "concrete", unit: "bag", low: 8, high: 12, vat: "inc", sources: [S.plaster], words: [["plaster", "multifinish", "multi", "skim"]], not: ["bonding", "hardwall", "bead", "beads"] },
   { id: "bonding", trade: "Plaster and plasterboard", name: "Bonding or hardwall plaster, 25kg", kind: "concrete", unit: "bag", low: 8, high: 16.2, vat: "inc", sources: [S.plaster, S.plasterR], words: [["bonding", "hardwall", "browning"]] },
-  { id: "drywall", trade: "Plaster and plasterboard", name: "Plasterboard adhesive, 25kg", kind: "concrete", unit: "bag", low: 9.6, high: 14.4, vat: "inc", sources: [S.homi], words: [["adhesive"], [...board, "drywall", "board"]] },
+  { id: "drywall", trade: "Plaster and plasterboard", name: "Plasterboard adhesive, 25kg", kind: "concrete", unit: "bag", low: 9.6, high: 14.4, vat: "inc", sources: [S.homi], words: [["adhesive"], [...board, "drywall", "board"]], not: ["pva"] },
   { id: "bead", trade: "Plaster and plasterboard", name: "Angle bead", kind: "fixing", unit: "length", low: 2, high: 4, vat: "unstated", sources: [S.plasterR], words: [["bead", "beads"]] },
+  { id: "scrim", trade: "Plaster and plasterboard", name: "Scrim tape, 50mm x 90m", kind: "fixing", unit: "roll", low: 3.99, high: 6.12, vat: "unstated", sources: [S.scrimA, S.scrimB], words: [["scrim"]] },
 
   { id: "pir50", trade: "Insulation", name: "PIR insulation, 50mm, 2400 x 1200mm", kind: "insulation", unit: "board", low: 25.22, high: 27.77, vat: "inc", sources: [S.pinks, S.mm50], words: [pirW, ["50mm", "50"]], not: ["loft"] },
   { id: "pir100", trade: "Insulation", name: "PIR insulation, 100mm, 2400 x 1200mm", kind: "insulation", unit: "board", low: 45, high: 70, vat: "inc", sources: [S.rigid, S.pir], words: [pirW], not: ["loft", "roll", "wool", "25mm", "30mm", "40mm", "60mm", "70mm", "75mm", "80mm", "90mm", "120mm", "150mm"] },
   { id: "loft100", trade: "Insulation", name: "Loft insulation roll, 100mm", kind: "insulation", unit: "m²", low: 2.74, high: 3.08, vat: "inc", sources: [S.loft], words: [["loft", "wool", "roll"], ["insulation", "loft"]] },
   { id: "loft200", trade: "Insulation", name: "Loft insulation roll, 200mm", kind: "insulation", unit: "m²", low: 5.54, high: 6.12, vat: "inc", sources: [S.loft], words: [["loft", "wool", "roll"], ["insulation", "loft"], ["200mm", "200"]] },
+  { id: "loftleg", trade: "Insulation", name: "Loft legs, pack of 12", kind: "fixing", unit: "pack", low: 16.99, high: 20.99, vat: "unstated", sources: [S.loftleg], words: [["loft"], ["legs", "leg"]] },
 
   { id: "drain110", trade: "Drainage and plumbing", name: "Underground drain pipe, 110mm, 3m", kind: "pipe", unit: "length", low: 12.6, high: 17.14, vat: "inc", sources: [S.drain, S.online, S.plastic], words: [["pipe", "pipes"], ["110mm", "110", "drain", "drainage", "underground"]], not: ["bend", "bends", "soil", "land"] },
   { id: "bend110", trade: "Drainage and plumbing", name: "Underground drain bend, 110mm, 87.5°", kind: "pipe", unit: "each", low: 3.9, high: 5.23, vat: "inc", sources: [S.gas, S.online], words: [["bend", "bends"], ["110mm", "110", "drain", "drainage", "underground"]] },
@@ -113,11 +128,18 @@ export const guides: Guide[] = [
   { id: "concretepost", trade: "Garden and paving", name: "Slotted concrete fence post, 2.4 to 2.75m", kind: "fence", unit: "each", low: 25, high: 45, vat: "unstated", sources: [S.hcf], words: [["concrete", "slotted"], ["post", "posts"]], not: ["mix"] },
   { id: "timberpost", trade: "Garden and paving", name: "Timber fence post, 100 x 100mm, 2.4m", kind: "fence", unit: "each", low: 14.75, high: 35, vat: "unstated", sources: [S.thaxS, S.hcf], words: [["fence", "timber", "wooden"], ["post", "posts"]], not: ["mix", "concrete"] },
   { id: "gravelboard", trade: "Garden and paving", name: "Concrete gravel board, 6ft x 6in", kind: "fence", unit: "each", low: 11.1, high: 17.25, vat: "inc", sources: [S.camb, S.thax], words: [["gravel"], ["board", "boards"]], not: ["timber"] },
+  { id: "timberboard", trade: "Garden and paving", name: "Timber gravel board, 22 x 150mm, 1.83m", kind: "timber", unit: "each", low: 3.75, high: 3.98, vat: "inc", sources: [S.thax, S.nff], words: [["timber", "wooden"], ["gravel"], ["board", "boards"]] },
+  { id: "gate", trade: "Garden and paving", name: "Wooden garden gate, 6ft", kind: "fence", unit: "each", low: 72, high: 136, vat: "inc", sources: [S.gateA, S.gateB], words: [["gate", "gates"]], not: ["metal", "steel"] },
+  { id: "jointing", trade: "Garden and paving", name: "Paving jointing compound, 15kg", kind: "paint", unit: "tub", low: 25, high: 35, vat: "unstated", sources: [S.joint], words: [["jointing"]] },
 
   { id: "paint", trade: "Paint and fixings", name: "White contract matt emulsion, 10 litres", kind: "paint", unit: "tub", low: 24, high: 32, vat: "unstated", sources: [S.costs], note: "Leading trade brands cost more.", words: [["paint", "emulsion"]], not: ["masonry", "gloss"] },
   { id: "screws", trade: "Paint and fixings", name: "Wood screws, 5 x 80mm, pack of 100", kind: "fixing", unit: "pack", low: 6, high: 9.6, vat: "inc", sources: [S.homi], words: [["wood", "timber", "decking"], ["screw", "screws"]] },
   { id: "foam", trade: "Paint and fixings", name: "Expanding foam, 750ml", kind: "fixing", unit: "can", low: 7.2, high: 12, vat: "inc", sources: [S.homi], words: [["expanding"], ["foam"]] },
   { id: "silicone", trade: "Paint and fixings", name: "Silicone sealant, 310ml", kind: "fixing", unit: "tube", low: 4.2, high: 8.4, vat: "inc", sources: [S.homi], words: [["silicone", "sealant"]] },
+
+  { id: "skip4", trade: "Skips", name: "Skip hire, 4 yard", kind: "skip", unit: "skip", low: 190, high: 258, vat: "inc", sources: [S.skipL], note: "A permit costs more if it goes on the road.", words: [["skip"]] },
+  { id: "skip6", trade: "Skips", name: "Skip hire, 6 yard", kind: "skip", unit: "skip", low: 230, high: 320, vat: "inc", sources: [S.skipT], note: "A permit costs more if it goes on the road.", words: [["skip"], ["6"]] },
+  { id: "skip8", trade: "Skips", name: "Skip hire, 8 yard", kind: "skip", unit: "skip", low: 281, high: 360, vat: "inc", sources: [S.skipT], note: "A permit costs more if it goes on the road.", words: [["skip"], ["8"]] },
 ];
 export const guide = (id: string) => guides.find((g) => g.id === id)!;
 /** Every guide that fits a search, best first. Accessory and tool searches get none. */
@@ -126,7 +148,7 @@ export function guidesFor(q: string): Guide[] {
   const t = new Set(text.split(/[^a-z0-9.&]+/).map((w) => w.replace(/^\.+|\.+$/g, "")).filter(Boolean));
   for (const w of [...t]) if (/^\d+x\d+(mm)?$/.test(w)) { const [a, b] = w.replace("mm", "").split("x"); t.add(`${a}x${b}`); t.add(a); t.add(b); }
   const has = (...w: string[]) => w.some((x) => t.has(x));
-  if (has("saw", "ties", "tie", "cutter", "trowel", "slip", "slips", "ready", "readymix", "mixer", "roller", "brush", "tape", "reclaimed", "handmade", "nails", "bolts", "hire", "primer")) return [];
+  if (has("saw", "ties", "tie", "cutter", "trowel", "slip", "slips", "ready", "readymix", "mixer", "roller", "brush", "reclaimed", "handmade", "nails", "bolts", "primer") || (has("tape") && !has("scrim")) || (has("hire") && !has("skip"))) return [];
   // Screws are never the board or timber they hold.
   const pool = has("screw", "screws") ? guides.filter((g) => g.id === "screws") : guides;
   return pool.filter((g) => !g.not?.some((w) => t.has(w)) && g.words.every((alt) => alt.some((w) => t.has(w)))).map((g, i) => ({ g, i })).sort((a, b) => b.g.words.length - a.g.words.length || a.i - b.i).map((x) => x.g);

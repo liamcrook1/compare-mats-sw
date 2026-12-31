@@ -23,10 +23,11 @@ const Cable = () => <><circle cx="42" cy="38" r="27" fill={C.pale} /><circle cx=
 const Tile = () => <>{[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={11 + c * 19} y={9 + r * 19} width="17" height="17" rx="1.500" fill={(r * 2 + c) % 3 ? C.pale : C.mint} />))}</>;
 const Fence = () => <>{[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M${17 + i * 10.500} 14h9.500v44h-9.500z`} fill={i % 2 ? C.wood : "#edbd84"} />)}<path d="M8 8h8v56H8zM80 8h8v56h-8z" fill={C.grey2} /><path d="M16 58h64v6H16z" fill={C.grey} /></>;
 const Fixing = () => <>{[0, 1, 2].map((i) => <g key={i} transform={`translate(${18 + i * 24} 8)`}><path d="M0 0h14l-2 7H2z" fill={C.grey2} /><path d="M4 7h6v36l-3 9-3-9z" fill={C.grey} /><path d="M3 16l8-3M3 23l8-3M3 30l8-3M3 37l8-3" stroke={C.grey2} strokeWidth="2" /></g>)}</>;
+const Skip = () => <><path d="M6 26h84L78 60H18z" fill={C.gold} /><path d="M4 22h88v6H4z" fill="#d9a531" /><path d="M30 28l5 32M48 28v32M66 28l-5 32" stroke="#d9a531" strokeWidth="3" /><path d="M20 22q8-14 18-8 8-12 20-2 12-6 18 10z" fill={C.grey2} /></>;
 const Lawn = () => <><path d="M8 40h64v20H8z" fill="#8a5a35" /><path d="M8 32h64v10H8z" fill="#3f9a62" /><circle cx="74" cy="42" r="17" fill="#8a5a35" /><circle cx="74" cy="42" r="17" fill="none" stroke="#3f9a62" strokeWidth="6" /><circle cx="74" cy="42" r="7" fill="none" stroke="#3f9a62" strokeWidth="4" />{[14, 26, 38, 50].map((x) => <path key={x} d={`M${x} 32l3-9 3 9z`} fill="#3f9a62" />)}</>;
 
 export const art: Record<PictureKind, () => React.ReactNode> = {
-  bricks: Bricks, blocks: Blocks, plasterboard: Plaster, insulation: Insulation, paving: Paving, concrete: () => <Bag />, timber: Timber, paint: Paint, roof: Roof, pipe: Pipe, cable: Cable, tile: Tile, fence: Fence, fixing: Fixing, lawn: Lawn,
+  bricks: Bricks, blocks: Blocks, plasterboard: Plaster, insulation: Insulation, paving: Paving, concrete: () => <Bag />, timber: Timber, paint: Paint, roof: Roof, pipe: Pipe, cable: Cable, tile: Tile, fence: Fence, fixing: Fixing, lawn: Lawn, skip: Skip,
   sand: () => <Heap tone={C.gold} dots="#e0ab35" />, subbase: () => <Heap tone={C.grey2} dots={C.pale} />, gravel: () => <Heap tone={C.wood} dots="#f6dcbc" />,
 };
 export function Picture({ kind }: { kind: PictureKind }) { const A = art[kind]; return <svg viewBox="0 0 96 72" aria-hidden="true" focusable="false"><A /></svg>; }
