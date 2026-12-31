@@ -9,7 +9,7 @@ export const site = {
 
   // Shown on the pricing page. The amount actually charged is the one set in Stripe,
   // so keep the two the same.
-  proPriceLabel: "£4.99",
+  proPriceLabel: "£8.99",
 
   free: { comparisons: 3, reads: 15 },
   pro: { comparisons: 20, reads: 100 },
