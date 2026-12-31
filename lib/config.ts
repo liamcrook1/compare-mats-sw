@@ -4,15 +4,15 @@ export const site = {
   // The business behind the site. Shown in the footer, privacy page and terms.
   // Leave empty until decided: the pages show a clear "to be added" note instead.
   businessName: "Compare Mats",
-  businessAddress: "69 Eliotts Drive, Yeovil",
+  businessAddress: "",
   contactEmail: "liamcrookcontracts@gmail.com",
 
   // Shown on the pricing page. The amount actually charged is the one set in Stripe,
   // so keep the two the same.
-  proPriceLabel: "£15",
+  proPriceLabel: "£4.99",
 
   free: { comparisons: 3, reads: 15 },
-  pro: { comparisons: 100, reads: 500 },
+  pro: { comparisons: 20, reads: 100 },
 
   maxQuotes: 6,
   maxLinesPerQuote: 250,
