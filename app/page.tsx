@@ -1,51 +1,43 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Courses } from "@/components/Courses";
-import { Sheet } from "@/components/Sheet";
+import { Calculator } from "@/components/Calculator";
+import { MiniCompare } from "@/components/MiniCompare";
+import { NearMe } from "@/components/NearMe";
+import { StepArt, Yard } from "@/components/Pictures";
 import { site } from "@/lib/config";
 import { hasAccounts } from "@/lib/env";
-import { example } from "@/lib/example";
-import { andList } from "@/lib/format";
 import { websiteMerchants } from "@/lib/prices";
-import { popular, storeNames } from "@/lib/stores";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const { notice } = await searchParams;
   await connection();
   const open = hasAccounts();
-  // Only promise "cheapest" once at least one store's prices are connected.
   const priced = open && (await websiteMerchants().catch(() => [])).length > 0;
   return <>
     <section className="hero"><div className="wrap herogrid"><div>
-      {notice === "deleted" && <p className="msg" style={{ color: "var(--ink)" }}>Your account and saved comparisons have been deleted.</p>}
-      <h1>{priced ? "Find where your materials are cheapest" : "One search for building materials"}</h1>
-      <p>{priced ? "See prices side by side, then buy from the store you choose." : `Type it once, then check price and stock at ${["no", "one", "two", "three", "four", "five", "six"][storeNames.length] ?? storeNames.length} big stores with one tap each.`}</p>
-      <form className="search" action="/prices" role="search"><label className="sr" htmlFor="q">What do you need?</label><input id="q" name="q" type="search" maxLength={100} placeholder="What do you need?" required /><button className="btn marker">Find it</button></form>
-      <ul className="chips" aria-label="Popular searches">{popular.map((s) => <li key={s}><Link href={`/prices?${new URLSearchParams({ q: s })}`}>{s}</Link></li>)}</ul>
-    </div><Courses /></div></section>
+      {notice === "deleted" && <p className="msg">Your account and saved comparisons have been deleted.</p>}
+      <h1>Know what to buy and where to buy it</h1>
+      <p className="lead">Work out quantities, check the big stores and find suppliers near you.</p>
+      <form className="search" action="/prices" role="search"><label className="sr" htmlFor="q">Search for a material</label><input id="q" name="q" type="search" maxLength={100} placeholder="Search for a material" required /><button className="btn">Search</button></form>
+      <p className="under"><a href="#calculator">Work out how much I need</a><a href="#near-you">Find suppliers near me</a></p>
+    </div><Yard /></div></section>
 
-    <div className="paths">
-      <section><h2>Doing a job at home</h2>
-        <ul><li>No account needed, and free to use</li><li>Search {andList(storeNames)} from one place</li><li>You buy from the store as normal</li></ul>
-        <Link className="btn" href="/prices">Find a material</Link></section>
-      <section><h2>Pricing jobs for a living</h2>
-        <ul><li>Compare merchant quotes line by line, on the same units and VAT</li><li>Keep your own trade prices, private to you</li><li>Ask all your usual branches for price and stock in one message</li></ul>
-        {open ? <Link className="btn" href="/signup">Create a free account</Link> : <p style={{ margin: 0 }}><strong>Coming soon.</strong> <Link href="/how-it-works">See how it will work</Link></p>}</section>
-    </div>
+    <section className="section tint" id="calculator"><div className="wrap"><h2>How much do I need?</h2><Calculator /></div></section>
 
-    <section className="section"><div className="wrap">
-      <h2>Three quotes in, one answer out</h2>
-      <p>Merchants price in different units, with and without VAT, and leave things off. This is what a finished comparison looks like.</p>
-      <Sheet data={example} /><p className="soft small" style={{ marginTop: ".6rem" }}>An example with made-up merchants and prices.</p>
-    </div></section>
+    <section className="section" id="near-you"><div className="wrap"><h2>Suppliers near you</h2><p className="lead">Heavy materials are often best bought local, and stone can come straight from the quarry.</p><NearMe /></div></section>
 
-    <section className="section white"><div className="prose qa">
-      <h2>Good questions</h2>
-      <details><summary>Do you sell materials?</summary><p>No. You buy from the store or merchant, on their terms and at their price on the day.</p></details>
-      <details><summary>{priced ? "Where do the prices come from?" : "Why can’t I see store prices here yet?"}</summary><p>We only show prices that stores supply to us, so they are accurate and used with permission. {priced ? "They are refreshed daily, but check the price at the store before you buy." : "We are asking stores to take part. Until then, each button opens your search on the store’s own site."}</p></details>
-      <details><summary>Can stores pay to be listed first?</summary><p>No. We may earn a commission when you buy through some links, but it does not change the order you see or the price you pay.</p></details>
-      <details><summary>Will merchants see my trade prices?</summary><p>No. Quotes and price lists you add are private to your account. Other customers and merchants cannot see them.</p></details>
-      <details><summary>Is {site.name} free?</summary><p>Searching is free. {open ? <>Accounts are free to start, with a paid plan for people who compare more quotes. See <Link href="/pricing">pricing</Link>.</> : "Accounts will be free to start when they open, with a paid plan for people who compare more quotes."}</p></details>
+    <section className="section tint"><div className="wrap split"><div>
+      <h2>In the trade? Compare whole quotes</h2>
+      <p className="lead">Upload what your merchants sent. See the cheapest on every line, with units and VAT sorted.</p>
+      {open ? <p className="rowline"><Link className="btn" href="/signup">Join free</Link><Link href="/how-it-works">See how it works</Link></p> : <p className="rowline"><span className="tag">Coming soon</span><Link href="/how-it-works">See how it works</Link></p>}
+      </div><div className="card"><MiniCompare /><p className="soft small" style={{ margin: ".75rem 0 0" }}>Made-up prices, to show the idea.</p></div></div>
+      <ol className="wrap steps">{([["Add your quotes", "PDF, photo or pasted text."], ["We line them up", "Same units, same VAT basis."], ["Order the best", "Or split it, if that beats delivery."]] as const).map(([t, d], i) => <li key={t}><StepArt n={(i + 1) as 1 | 2 | 3} /><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
+
+    <section className="section"><div className="prose qa"><h2>Good to know</h2>
+      <details><summary>{priced ? "Where do the prices come from?" : "Why can’t I see store prices here yet?"}</summary><p>We only show prices that stores supply to us. {priced ? "They are refreshed daily, but check before you buy." : "We are asking stores to take part. Until then, each button opens your search on the store’s own site."}</p></details>
+      <details><summary>Can stores pay to be listed first?</summary><p>No. We may earn a commission when you buy through some links. It does not change the order you see or the price you pay.</p></details>
+      <details><summary>Will merchants see my trade prices?</summary><p>No. Quotes and price lists you add are private to your account.</p></details>
+      <details><summary>Is {site.name} free?</summary><p>Searching, quantities and finding suppliers are free. {open ? <>Quote comparison is free to start, with a paid plan for more. See <Link href="/pricing">pricing</Link>.</> : "Quote comparison will be free to start when it opens, with a paid plan for more."}</p></details>
     </div></section>
   </>;
 }

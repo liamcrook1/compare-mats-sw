@@ -13,4 +13,7 @@ export const storeLinks = (q: string, except: string[] = []) => {
   return stores.filter((s) => !have.has(s.name.toLowerCase())).map((s) => ({ name: s.name, url: s.search + encodeURIComponent(q) }));
 };
 
-export const popular = ["Cement 25kg", "Plasterboard 12.5mm", "Red facing bricks", "C24 timber 47x100", "Insulation board 50mm"];
+export const popular = [
+  { q: "Cement 25kg", kind: "concrete" }, { q: "Plasterboard 12.5mm", kind: "plasterboard" }, { q: "Red facing bricks", kind: "bricks" },
+  { q: "C24 timber 47x100", kind: "timber" }, { q: "Insulation board 50mm", kind: "insulation" },
+] as const;

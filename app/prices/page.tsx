@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VAT_RATE } from "@/lib/compare";
+import { NearMe } from "@/components/NearMe";
+import { Picture } from "@/components/Pictures";
 import { discountFor, lessDiscount } from "@/lib/discount";
 import { hasAccounts } from "@/lib/env";
 import { day, gbpUnit, per } from "@/lib/format";
@@ -37,8 +39,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
 
   return <div className="wrap page">
     <h1>Find a material</h1>
-    <form className="search" role="search"><label className="sr" htmlFor="q">What do you need?</label><input id="q" name="q" type="search" maxLength={100} defaultValue={q} placeholder="Red facing bricks" required />{params.vat && <input type="hidden" name="vat" value={inc ? "inc" : "ex"} />}<button className="btn">Find it</button></form>
-    {!q && <><p>Type the product and a size. Popular searches:</p><ul className="links">{popular.map((s) => <li key={s}><Link className="btn plain" href={`/prices?${new URLSearchParams({ q: s })}`}>{s}</Link></li>)}</ul></>}
+    <form className="search" role="search"><label className="sr" htmlFor="q">What do you need?</label><input id="q" name="q" type="search" maxLength={100} defaultValue={q} placeholder="Red facing bricks" required />{params.vat && <input type="hidden" name="vat" value={inc ? "inc" : "ex"} />}<button className="btn">Search</button></form>
+    {!q && <><p className="lead">Type a product and size, or start with one of these.</p><div className="tiles five">{popular.map((s) => <Link key={s.q} href={`/prices?${new URLSearchParams({ q: s.q })}`}><Picture kind={s.kind} /><span>{s.q}</span></Link>)}</div></>}
     {q && (found.length > 0 || trade.length > 0) && <p className="toggles"><span>Prices {inc ? "include" : "exclude"} VAT. <Link href={link({ vat: inc ? "ex" : "inc" })}>{inc ? "Show without VAT" : "Show with VAT"}</Link></span>
       {found.some((o) => o.in_stock !== null) && <Link href={stockOnly ? link({ stock: "" }) : link({ stock: "in" })}>{stockOnly ? "Show everything" : "Only show items in stock online"}</Link>}</p>}
     {trade.length > 0 && <section><h2>Your trade prices</h2><ul className="found">{trade.sort((a, b) => a.price - b.price).map((f) => <li key={f.ref}><h3>{f.name}</h3><div className="offer"><span>{f.merchant}</span><span><strong>{show(f.price)}</strong> {per(f.unit)}</span></div></li>)}</ul></section>}
@@ -47,9 +49,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
         <span><a href={o.url} rel="sponsored nofollow noopener" target="_blank">View at {o.merchant}</a>{o.in_stock !== null && <span className={o.in_stock ? "soft small" : "none small"}> {o.in_stock ? "In stock online" : "Out of stock online"}</span>}</span>
         <span>{o.mine !== null && <span className="soft">{show(o.price)} before your discount </span>}{os.length > 1 && i === 0 ? <mark><strong>{show(cost(o))}</strong></mark> : <strong>{show(cost(o))}</strong>}</span></div>)}</li>)}</ul></section>}
     {q && merchants.length > 0 && !web.length && <p>{stockOnly ? "Nothing is showing as in stock online." : `No shop prices found for “${q}”. Try fewer words, such as the product and one size.`}</p>}
-    {q && <section><h2>{found.length ? "Check these stores too" : `Search each store for “${q}”`}</h2><p>We do not have prices from these stores yet. Each link opens their own search in a new tab, where you can check price and local stock.</p>
+    {q && <section><h2>{found.length ? "Check these stores too" : `Search each store for “${q}”`}</h2><p className="lead">We don’t have their prices yet. Each button opens the store’s own search, with price and local stock.</p>
       <ul className="links">{storeLinks(q, merchants.map((m) => m.merchant)).map((s) => <li key={s.name}><a className="btn plain" href={s.url} target="_blank" rel="nofollow noopener">{s.name}</a></li>)}</ul></section>}
-    {q && <section className="sheet"><h2>Need it from a local branch?</h2><p>Ask all your usual merchants for price and stock in one message, instead of ringing round.</p>{user ? <Link className="btn" href={ask}>Ask my merchants</Link> : hasAccounts() ? <Link className="btn" href="/signup">Create a free account to ask</Link> : <p style={{ margin: 0 }}><strong>Coming soon,</strong> with free accounts.</p>}</section>}
+    {q && <section className="sheet"><h2>Stop ringing round</h2><p>Ask all your usual merchants for price and stock in one message.</p>{user ? <Link className="btn" href={ask}>Ask my merchants</Link> : hasAccounts() ? <Link className="btn" href="/signup">Create a free account to ask</Link> : <p style={{ margin: 0 }}><strong>Coming soon,</strong> with free accounts.</p>}</section>}
+    {q && <section style={{ marginTop: "2.5rem" }}><h2>Suppliers near you</h2><NearMe /></section>}
     {merchants.length > 0 && <p className="soft small" style={{ marginTop: "1.5rem" }}>Shop prices from {merchants.map((m) => `${m.merchant} (updated ${day(m.seen_at)})`).join(", ")}.</p>}
     {q && user && <p style={{ marginTop: "1rem" }}><Link href="/app/new">Price a whole materials list</Link></p>}
   </div>;
